@@ -380,6 +380,57 @@ const DICT={BALLET:{pos:"n.",def:"Classical dance form with precise, graceful mo
 
 const ALL_THEMES=["Dance","Animals","Countries","Sports","Fruits","Space","Instruments","Colours","Ocean","Weather","Movies","Music","Technology","Nature","Transport"];
 const FALLBACK={Dance:["BALLET","SALSA","TANGO","WALTZ","SWING","FOXTROT","JIVE","SAMBA"],Animals:["LION","TIGER","ELEPHANT","GIRAFFE","ZEBRA","PENGUIN","DOLPHIN","EAGLE"],Countries:["FRANCE","BRAZIL","JAPAN","INDIA","EGYPT","CANADA","ITALY","PERU"],Sports:["SOCCER","TENNIS","RUGBY","BOXING","CRICKET","HOCKEY","GOLF","SWIM"],Fruits:["APPLE","MANGO","GRAPE","PEACH","LEMON","MELON","PAPAYA","PLUM"],Space:["MARS","VENUS","SATURN","EARTH","URANUS","NEPTUNE","MOON","COMET"],Instruments:["PIANO","GUITAR","VIOLIN","FLUTE","DRUMS","CELLO","HARP","OBOE"],Colours:["RED","BLUE","GREEN","YELLOW","ORANGE","PURPLE","PINK","TEAL"],Ocean:["WHALE","SHARK","SQUID","OCTOPUS","SEAL","TIDE","REEF","WAVE"],Weather:["RAIN","SNOW","STORM","CLOUD","FROST","HAIL","FOG","WIND"]};
+// Offline fallbacks for the remaining themes, so an API failure never shows
+// another theme's words under the wrong title.
+Object.assign(FALLBACK,{
+Movies:["TITANIC","AVATAR","FROZEN","SHREK","PSYCHO","ROCKY","MATRIX","ALIEN"],
+Music:["MELODY","RHYTHM","HARMONY","CHORUS","SONATA","OPERA","TEMPO","JAZZ"],
+Technology:["ROBOT","LAPTOP","SERVER","BINARY","PIXEL","MODEM","LASER","CIRCUIT"],
+Nature:["RIVER","FOREST","MOUNTAIN","VALLEY","DESERT","ISLAND","CANYON","GLACIER"],
+Transport:["TRAIN","PLANE","TRUCK","FERRY","METRO","SUBWAY","BICYCLE","SCOOTER"]
+});
+Object.assign(DICT,{
+TITANIC:{pos:"n.",def:"1997 film about a doomed ocean liner"},
+AVATAR:{pos:"n.",def:"2009 science-fiction film set on Pandora"},
+FROZEN:{pos:"adj.",def:"Disney animated film about two royal sisters"},
+SHREK:{pos:"n.",def:"Animated comedy about a grumpy ogre"},
+PSYCHO:{pos:"n.",def:"1960 Hitchcock thriller set at a motel"},
+ROCKY:{pos:"n.",def:"Boxing film about an underdog fighter"},
+MATRIX:{pos:"n.",def:"Science-fiction film about a simulated reality"},
+ALIEN:{pos:"n.",def:"1979 sci-fi horror film set in space"},
+MELODY:{pos:"n.",def:"Sequence of notes that forms a tune"},
+RHYTHM:{pos:"n.",def:"Pattern of sounds and silences in music"},
+HARMONY:{pos:"n.",def:"Combination of notes sounded together"},
+CHORUS:{pos:"n.",def:"Part of a song repeated after each verse"},
+SONATA:{pos:"n.",def:"Musical composition usually in three movements"},
+OPERA:{pos:"n.",def:"Dramatic theatrical work set to music"},
+TEMPO:{pos:"n.",def:"Speed at which a piece of music is played"},
+JAZZ:{pos:"n.",def:"Music genre known for improvisation and swing"},
+ROBOT:{pos:"n.",def:"Machine that can carry out tasks automatically"},
+LAPTOP:{pos:"n.",def:"Portable computer with an attached screen"},
+SERVER:{pos:"n.",def:"Computer that provides services to other devices"},
+BINARY:{pos:"adj.",def:"Number system that uses only zeros and ones"},
+PIXEL:{pos:"n.",def:"Smallest unit of a digital image"},
+MODEM:{pos:"n.",def:"Device that connects computers to a network"},
+LASER:{pos:"n.",def:"Device that emits a narrow beam of light"},
+CIRCUIT:{pos:"n.",def:"Path through which electric current can flow"},
+RIVER:{pos:"n.",def:"Large natural stream of flowing water"},
+FOREST:{pos:"n.",def:"Large area densely covered with trees"},
+MOUNTAIN:{pos:"n.",def:"High natural elevation of the earth's surface"},
+VALLEY:{pos:"n.",def:"Low land between hills or mountains"},
+DESERT:{pos:"n.",def:"Dry region with very little rainfall"},
+ISLAND:{pos:"n.",def:"Piece of land surrounded by water"},
+CANYON:{pos:"n.",def:"Deep gorge with steep sides and a river"},
+GLACIER:{pos:"n.",def:"Slow-moving mass of ice on land"},
+TRAIN:{pos:"n.",def:"Linked railway vehicles that carry passengers"},
+PLANE:{pos:"n.",def:"Powered aircraft with wings and engines"},
+TRUCK:{pos:"n.",def:"Large road vehicle used for carrying goods"},
+FERRY:{pos:"n.",def:"Boat that carries people across water"},
+METRO:{pos:"n.",def:"Urban railway system operating underground"},
+SUBWAY:{pos:"n.",def:"Underground railway in a city"},
+BICYCLE:{pos:"n.",def:"Two-wheeled vehicle powered by pedals"},
+SCOOTER:{pos:"n.",def:"Small wheeled vehicle with a handlebar"}
+});
 
 /* ════════════════════════════════════════════
    AUDIO

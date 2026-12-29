@@ -186,16 +186,23 @@ function pickQuestions(count) {
 
   // 4. 如果 dynamic 还是不够，用 local 补足
   let result = [...dynPicked];
-  if (result.length < count) {
+  let localNeeded = count - result.length;
+  if (localNeeded > 0 && localQuestions.length > 0) {
     let avLocal = localQuestions.filter(q => !usedLocal.has(q.question));
-    if (avLocal.length < (count - result.length)) {
-      usedLocal.clear();
-      avLocal = [...localQuestions];
-    }
     shuffleArray(avLocal);
-    const locPicked = avLocal.slice(0, count - result.length);
-    locPicked.forEach(q => usedLocal.add(q.question));
-    result = [...result, ...locPicked];
+    // 本地题库用完时从头再抽，保证生存模式(30 题)等题量较大的模式
+    // 断网时也能凑满题数，而不是只出 20 题。
+    while (localNeeded > 0) {
+      if (avLocal.length === 0) {
+        usedLocal.clear();
+        avLocal = [...localQuestions];
+        shuffleArray(avLocal);
+      }
+      const locPicked = avLocal.splice(0, localNeeded);
+      locPicked.forEach(q => usedLocal.add(q.question));
+      result.push(...locPicked);
+      localNeeded -= locPicked.length;
+    }
     shuffleArray(result);
   }
 

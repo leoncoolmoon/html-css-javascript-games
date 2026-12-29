@@ -1,14 +1,7 @@
-# Helicopter Game / 直升飞机射击游戏
+# Neon Rotor: Endless Air War / 霓虹旋翼：无尽空战
 
-A 3D helicopter shooting game. Control your helicopter to shoot targets and score high.
+A neon side-scrolling helicopter shoot-em-up with endless levels. Blast drones, jets, turrets and bosses, then choose an upgrade after each level.
 
-3D直升机射击游戏。控制直升机射击目标并获取高分。
+霓虹都市风格的横版直升机射击游戏。击落无人机、喷气机、炮塔和首领，每过一关选择一项升级。
 
-<!--
-GAME_META:
-{
-  "num": "34",
-  "en": { "name": "Helicopter Game", "desc": "A 3D helicopter shooting game. Control your helicopter to shoot targets and score high." },
-  "zh": { "name": "直升飞机射击游戏", "desc": "3D直升机射击游戏。控制直升机射击目标并获取高分。" }
-}
--->
+<!-- GAME_META: {"num": "34", "en": {"name": "Neon Rotor: Endless Air War", "desc": "A neon side-scrolling helicopter shoot-em-up with endless levels. Blast drones, jets, turrets and bosses, then choose an upgrade after each level."}, "zh": {"name": "霓虹旋翼：无尽空战", "desc": "霓虹都市风格的横版直升机射击游戏。击落无人机、喷气机、炮塔和首领，每过一关选择一项升级。"}} -->

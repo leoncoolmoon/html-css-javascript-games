@@ -39,10 +39,23 @@ let playable = true;
 
 const correctLetters = [];
 const wrongLetters = [];
+function pickLocalWord() {
+  const pool = words.filter(word => word !== selectedWord);
+  const choices = pool.length ? pool : words;
+  return choices[Math.floor(Math.random() * choices.length)];
+}
 async function fetchRandomWord() {
-  const response = await fetch('https://random-word-api.herokuapp.com/word');
-  const randomWord = await response.json();
-  return randomWord[0]; // 返回随机单词
+  try {
+    const response = await fetch('https://random-word-api.herokuapp.com/word');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const randomWord = await response.json();
+    const word = Array.isArray(randomWord) ? String(randomWord[0] || '').toLowerCase() : '';
+    if (/^[a-z]{2,}$/.test(word)) return word;
+    throw new Error('Unexpected word response');
+  } catch (error) {
+    console.warn('Random-word API unavailable, using the built-in word list.', error);
+    return pickLocalWord(); // 离线时从内置词表选词
+  }
 }
 function displayWord() {
   wordElement.innerHTML = `
@@ -131,11 +144,18 @@ definitionButton.addEventListener("click", async () => {
   const word = selectedWord;
   if (!word) return;
 
-  const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
-  const data = await response.json();
-
   const resultContent = document.getElementById('resultContent');
-  resultContent.innerHTML = formatResult(data);
+  let resultHTML;
+  try {
+    const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    resultHTML = formatResult(data);
+  } catch (error) {
+    console.warn('Dictionary API unavailable.', error);
+    resultHTML = '<p>Definitions need an internet connection. You can keep playing offline with the built-in word list.</p>';
+  }
+  resultContent.innerHTML = resultHTML;
   
   document.getElementById('resultContainer').classList.remove('hidden');
   document.body.classList.remove('hidden-result');

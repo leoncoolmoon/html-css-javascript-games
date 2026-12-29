@@ -1,1376 +1,176 @@
 <!DOCTYPE html>
-<html lang="zh">
-  <head>
-    <meta charset="UTF-8" />
-    <title>直升机射击小游戏</title>
-    <style>
-      .cuboid {
-        width: 100%;
-        height: 100%;
-        position: relative;
-      }
-      .cuboid__side:nth-of-type(1) {
-        height: calc(var(--thickness) * 1vmin);
-        width: 100%;
-        position: absolute;
-        top: 0;
-        transform: translate(0, -50%) rotateX(90deg);
-      }
-      .cuboid__side:nth-of-type(2) {
-        height: 100%;
-        width: calc(var(--thickness) * 1vmin);
-        position: absolute;
-        top: 50%;
-        right: 0;
-        transform: translate(50%, -50%) rotateY(90deg);
-      }
-      .cuboid__side:nth-of-type(3) {
-        width: 100%;
-        height: calc(var(--thickness) * 1vmin);
-        position: absolute;
-        bottom: 0;
-        transform: translate(0%, 50%) rotateX(90deg);
-      }
-      .cuboid__side:nth-of-type(4) {
-        height: 100%;
-        width: calc(var(--thickness) * 1vmin);
-        position: absolute;
-        left: 0;
-        top: 50%;
-        transform: translate(-50%, -50%) rotateY(90deg);
-      }
-      .cuboid__side:nth-of-type(5) {
-        height: 100%;
-        width: 100%;
-        transform: translate3d(0, 0, calc(var(--thickness) * 0.5vmin));
-        position: absolute;
-        top: 0;
-        left: 0;
-      }
-      .cuboid__side:nth-of-type(6) {
-        height: 100%;
-        width: 100%;
-        transform: translate3d(0, 0, calc(var(--thickness) * -0.5vmin)) rotateY(
-            180deg
-          );
-        position: absolute;
-        top: 0;
-        left: 0;
-      }
-      *,
-      *:after,
-      *:before {
-        box-sizing: border-box;
-        transform-style: preserve-3d;
-        transition: background 0.25s;
-      }
-      :root {
-        --base-size: 20;
-        --helicopter-height: calc(var(--base-size) * 1vmin);
-        --helicopter-width: calc(var(--helicopter-height) * 2);
-        --helicopter-one: hsl(0, 0%, calc((60 + (var(--on, 0) * 35)) * 1%));
-        --helicopter-two: hsl(0, 0%, calc((55 + (var(--on, 0) * 35)) * 1%));
-        --helicopter-three: hsl(0, 0%, calc((50 + (var(--on, 0) * 35)) * 1%));
-        --helicopter-four: hsl(0, 0%, calc((40 + (var(--on, 0) * 35)) * 1%));
-        --chair-one: hsl(0, 0%, calc((20 + (var(--on, 0) * 15)) * 1%));
-        --chair-two: hsl(0, 0%, calc((15 + (var(--on, 0) * 15)) * 1%));
-        --chair-three: hsl(0, 0%, calc((10 + (var(--on, 0) * 15)) * 1%));
-        --chair-four: hsl(0, 0%, calc((5 + (var(--on, 0) * 15)) * 1%));
-        --dash-one: hsl(0, 0%, calc((50 + (var(--on, 0) * 15)) * 1%));
-        --dash-two: hsl(0, 0%, calc((45 + (var(--on, 0) * 15)) * 1%));
-        --dash-three: hsl(0, 0%, calc((40 + (var(--on, 0) * 15)) * 1%));
-        --dash-four: hsl(0, 0%, calc((35 + (var(--on, 0) * 15)) * 1%));
-        --accent-one: hsl(10, 60%, calc((30 + (var(--on, 0) * 35)) * 1%));
-        --accent-two: hsl(10, 60%, calc((25 + (var(--on, 0) * 35)) * 1%));
-        --accent-three: hsl(10, 60%, calc((20 + (var(--on, 0) * 35)) * 1%));
-        --accent-four: hsl(10, 60%, calc((15 + (var(--on, 0) * 35)) * 1%));
-        --rocket-one: hsl(1, 60%, calc((20 + (var(--on, 0) * 25)) * 1%));
-        --rocket-two: hsl(1, 60%, calc((15 + (var(--on, 0) * 25)) * 1%));
-        --rocket-three: hsl(1, 60%, calc((10 + (var(--on, 0) * 25)) * 1%));
-        --rocket-four: hsl(1, 60%, calc((5 + (var(--on, 0) * 25)) * 1%));
-        --screen-one: hsla(
-          210,
-          80%,
-          calc((25 + (var(--on, 0) * 25)) * 1%),
-          0.45
-        );
-        --screen-two: hsla(
-          210,
-          80%,
-          calc((25 + (var(--on, 0) * 25)) * 1%),
-          0.4
-        );
-        --screen-three: hsla(
-          210,
-          80%,
-          calc((25 + (var(--on, 0) * 25)) * 1%),
-          0.35
-        );
-        --screen-four: hsla(
-          210,
-          80%,
-          calc((25 + (var(--on, 0) * 25)) * 1%),
-          0.35
-        );
-        --bg: hsl(210, 80%, calc((15 + (var(--on, 0) * 75)) * 1%));
-      }
-      body {
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        background: var(--bg);
-        overflow: hidden;
-        touch-action: none;
-      }
-      .scene {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate3d(-50%, -50%, 100vmin);
-        transform: translate3d(-50%, -50%, 100vmin) rotateX(-24deg) rotateY(
-            44deg
-          ) rotateX(calc(var(--rotate-x, 0) * 1deg)) rotateY(calc(var(
-                  --rotate-y,
-                  0
-                ) * 1deg));
-      }
-      .helicopter {
-        height: 100%;
-        width: 100%;
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-20%, -50%);
-      }
-      .helicopter__wrapper {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        -webkit-animation: float 1s infinite linear;
-        animation: float 1s infinite linear;
-        height: var(--helicopter-height);
-        width: var(--helicopter-width);
-      }
-      @-webkit-keyframes float {
-        50% {
-          transform: translate(-50%, -65%);
-        }
-      }
-      @keyframes float {
-        50% {
-          transform: translate(-50%, -65%);
-        }
-      }
-      .helicopter__base-light {
-        --hue: 20;
-        bottom: -6%;
-        width: 6%;
-        height: 6%;
-        left: 47%;
-        position: absolute;
-      }
-      .helicopter__tail-light {
-        --hue: 15;
-        top: -20%;
-        width: 20%;
-        height: 20%;
-        position: absolute;
-        left: 65%;
-      }
-      .helicopter__wing-light {
-        --hue: 90;
-        --speed: 0.4;
-        top: -50%;
-        width: 10%;
-        height: 50%;
-        position: absolute;
-        left: 45%;
-      }
-      .helicopter__wing-light--left {
-        transform: translate3d(0, 0, calc(var(--base-size) * 0.5vmin));
-      }
-      .helicopter__wing-light--right {
-        transform: translate3d(0, 0, calc(var(--base-size) * -0.5vmin));
-      }
-      .helicopter > * {
-        position: absolute;
-      }
-      .helicopter__rotor {
-        top: 0;
-        left: 30%;
-        height: 14%;
-        width: 8%;
-      }
-      .helicopter__cockpit {
-        left: 0;
-        top: 14%;
-        width: 54%;
-        height: 70%;
-      }
-      .helicopter__tail {
-        top: 30%;
-        height: 20%;
-        width: 46%;
-        left: 54%;
-      }
-      .helicopter__fin {
-        right: 2%;
-        top: 10%;
-        height: 20%;
-        width: 10%;
-      }
-      .helicopter__stabilizer {
-        right: 2%;
-        top: 30%;
-        height: 10%;
-        width: 10%;
-      }
-      .helicopter__skids {
-        bottom: 0;
-        left: 0;
-        height: 6%;
-        width: 70%;
-      }
-      .helicopter__wing {
-        height: 6%;
-        width: 22%;
-        left: 28%;
-        top: 60%;
-      }
-      .helicopter__launchers {
-        height: 10%;
-        width: 18%;
-        left: 30%;
-        top: 66%;
-      }
-      .helicopter__chair {
-        position: absolute;
-        left: 18%;
-        top: 30%;
-        width: 28%;
-        height: 58%;
-      }
-      .helicopter__chair-back {
-        position: absolute;
-        width: 25%;
-        right: 0;
-        top: 0;
-        height: 100%;
-      }
-      .helicopter__chair-bottom {
-        position: absolute;
-        height: 20%;
-        right: 0;
-        bottom: 0;
-        width: 80%;
-      }
-      .helicopter__launcher {
-        position: absolute;
-        top: 0;
-        left: 0;
-        height: 100%;
-        width: 100%;
-      }
-      .helicopter__launcher--left {
-        transform: translate3d(0, 0, calc(var(--base-size) * -0.425vmin));
-      }
-      .helicopter__launcher--right {
-        transform: translate3d(0, 0, calc(var(--base-size) * 0.425vmin));
-      }
-      .helicopter__triblade {
-        position: absolute;
-        height: 100%;
-        width: 100%;
-        left: 50%;
-        top: 50%;
-        transform: translate3d(-25%, -75%, calc(var(--base-size) * 0.07vmin)) scale(
-            1.25
-          );
-        border-radius: 50%;
-        overflow: hidden;
-        -webkit-animation: rotate-tri 0.2s infinite linear;
-        animation: rotate-tri 0.2s infinite linear;
-      }
-      .helicopter__triblade:after,
-      .helicopter__triblade:before {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        height: 100%;
-        width: 15%;
-        background: var(--chair-four);
-        transform: translate(-50%, -50%);
-      }
-      .helicopter__triblade:after {
-        transform: translate(-50%, -50%) rotate(90deg);
-      }
-      @-webkit-keyframes rotate-tri {
-        to {
-          transform: translate3d(-25%, -75%, calc(var(--base-size) * 0.07vmin)) scale(
-              1.25
-            )
-            rotate(-360deg);
-        }
-      }
-      @keyframes rotate-tri {
-        to {
-          transform: translate3d(-25%, -75%, calc(var(--base-size) * 0.07vmin)) scale(
-              1.25
-            )
-            rotate(-360deg);
-        }
-      }
-      .helicopter__blades {
-        height: calc(var(--helicopter-height) * 2);
-        width: calc(var(--helicopter-height) * 2);
-        left: 34%;
-        top: 0%;
-        transform: translate(-50%, -50%) rotateX(90deg) translate3d(0, 0, 1px);
-        border-radius: 50%;
-        overflow: hidden;
-        -webkit-animation: blades infinite 0.1s linear;
-        animation: blades infinite 0.1s linear;
-      }
-      .helicopter__blades:after,
-      .helicopter__blades:before {
-        content: '';
-        height: 100%;
-        width: 10%;
-        background: linear-gradient(
-          var(--chair-one) 0 5%,
-          var(--accent-one) 5% 10%,
-          var(--chair-one) 10% 90%,
-          var(--accent-one) 90% 95%,
-          var(--chair-one) 95% 100%
-        );
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-      }
-      .helicopter__blades:after {
-        transform: translate(-50%, -50%) rotate(90deg);
-      }
-      .helicopter__skid {
-        position: absolute;
-        top: 0;
-        left: 0;
-        height: 100%;
-        width: 100%;
-      }
-      .helicopter__skid:after,
-      .helicopter__skid:before {
-        content: '';
-        position: absolute;
-        left: 16%;
-        width: 4%;
-        bottom: 0;
-        height: 400%;
-        background: var(--chair-four);
-        transform-origin: 50% 100%;
-        transform: rotateX(calc(25 * var(--coefficient, 1deg)));
-      }
-      .helicopter__skid:before {
-        left: 56%;
-      }
-      .helicopter__skid--left {
-        transform: translate3d(0, 0, calc(var(--base-size) * 0.4vmin));
-      }
-      .helicopter__skid--right {
-        --coefficient: -1deg;
-        transform: translate3d(0, 0, calc(var(--base-size) * -0.4vmin));
-      }
-      .helicopter__dashboard {
-        position: absolute;
-        left: 2%;
-        top: 50%;
-        width: 16%;
-        height: 38%;
-      }
-      @-webkit-keyframes shift {
-        0%,
-        10%,
-        90%,
-        100% {
-          transform: translate(-20%, -50%) translate3d(0, 0, 0);
-        }
-        20%,
-        50% {
-          transform: translate(-20%, -50%) translate3d(0, 0, 10vmin);
-        }
-        60%,
-        80% {
-          transform: translate(-20%, -50%) translate3d(0, 0, -10vmin);
-        }
-      }
-      @keyframes shift {
-        0%,
-        10%,
-        90%,
-        100% {
-          transform: translate(-20%, -50%) translate3d(0, 0, 0);
-        }
-        20%,
-        50% {
-          transform: translate(-20%, -50%) translate3d(0, 0, 10vmin);
-        }
-        60%,
-        80% {
-          transform: translate(-20%, -50%) translate3d(0, 0, -10vmin);
-        }
-      }
-      .cuboid--cockpit {
-        --thickness: calc(var(--base-size) * 0.6);
-      }
-      .cuboid--cockpit div {
-        background: var(--helicopter-four);
-      }
-      .cuboid--cockpit div:nth-of-type(1) {
-        background: linear-gradient(
-            90deg,
-            var(--screen-one) 0 50%,
-            var(--helicopter-one) 50% 100%
-          ) 50% 50%/100% 100% no-repeat;
-      }
-      .cuboid--cockpit div:nth-of-type(2):after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        height: calc(100% - 1px);
-        width: calc(100% - 1px);
-        background: #914db3;
-        transform: translate3d(
-          -50%,
-          -50%,
-          calc(var(--helicopter-width) * -0.27)
-        );
-      }
-      .cuboid--cockpit div:nth-of-type(4) {
-        background: transparent;
-        background: linear-gradient(
-            var(--screen-two) 0% 80%,
-            var(--helicopter-one) 80% 100%
-          ) 50% 50%/100% 100% no-repeat;
-      }
-      .cuboid--cockpit div:nth-of-type(5) {
-        background: transparent;
-        background: linear-gradient(
-              var(--helicopter-three),
-              var(--helicopter-three)
-            ) 100% 50%/50% 100% no-repeat, linear-gradient(
-              var(--screen-three) 0% 80%,
-              var(--helicopter-three) 80% 100%
-            ) 0% 50%/50% 100% no-repeat;
-      }
-      .cuboid--cockpit div:nth-of-type(5):after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        height: 50%;
-        width: 25%;
-        right: 15%;
-        transform: translate3d(0%, -60%, 1px) scale(0.75);
-        filter: saturate(0.5);
-      }
-      .cuboid--cockpit div:nth-of-type(6) {
-        background: transparent;
-        background: linear-gradient(
-              var(--helicopter-two),
-              var(--helicopter-two)
-            ) 0 50%/50% 100% no-repeat, linear-gradient(
-              var(--screen-four) 0% 80%,
-              var(--helicopter-two) 80% 100%
-            ) 100% 50%/50% 100% no-repeat;
-      }
-      .cuboid--cockpit div:nth-of-type(6):after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        height: 50%;
-        width: 25%;
-        left: 15%;
-        transform: translate3d(0%, -60%, 1px) scale(0.75);
-        filter: saturate(0.5);
-      }
-      .cuboid--tail {
-        --thickness: calc(var(--base-size) * 0.4);
-        --clip: polygon(0 0, 100% 40%, 100% 60%, 0 100%);
-      }
-      .cuboid--tail div {
-        background: var(--accent-four);
-      }
-      .cuboid--tail div:nth-of-type(1) {
-        background: var(--accent-one);
-        -webkit-clip-path: var(--clip);
-        clip-path: var(--clip);
-      }
-      .cuboid--tail div:nth-of-type(2) {
-        background: var(--accent-one);
-        background: linear-gradient(
-          90deg,
-          transparent 0 40%,
-          var(--accent-four) 40% 60%,
-          transparent 60% 100%
-        );
-      }
-      .cuboid--tail div:nth-of-type(3) {
-        background: var(--accent-two);
-        -webkit-clip-path: var(--clip);
-        clip-path: var(--clip);
-      }
-      .cuboid--tail div:nth-of-type(4) {
-        background: var(--accent-three);
-      }
-      .cuboid--tail div:nth-of-type(5) {
-        background: transparent;
-      }
-      .cuboid--tail div:nth-of-type(5):after {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        height: 100%;
-        width: 100%;
-        background: var(--accent-three);
-        transform-origin: 0 50%;
-        transform: rotateY(10deg);
-      }
-      .cuboid--tail div:nth-of-type(6) {
-        background: transparent;
-      }
-      .cuboid--tail div:nth-of-type(6):after {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        height: 100%;
-        width: 100%;
-        background: var(--accent-three);
-        transform-origin: 100% 50%;
-        transform: rotateY(-10deg);
-      }
-      .cuboid--stabilizer {
-        --thickness: calc(var(--base-size) * 0.4);
-      }
-      .cuboid--stabilizer div {
-        background: var(--helicopter-four);
-      }
-      .cuboid--stabilizer div:nth-of-type(1) {
-        background: var(--helicopter-one);
-      }
-      .cuboid--stabilizer div:nth-of-type(3) {
-        background: var(--helicopter-two);
-      }
-      .cuboid--stabilizer div:nth-of-type(4) {
-        background: var(--helicopter-three);
-      }
-      .cuboid--fin {
-        --thickness: calc(var(--base-size) * 0.1);
-      }
-      .cuboid--fin div {
-        background: var(--helicopter-four);
-      }
-      .cuboid--fin div:nth-of-type(1) {
-        background: linear-gradient(
-          90deg,
-          transparent 0 50%,
-          var(--helicopter-one) 50% 100%
-        );
-      }
-      .cuboid--fin div:nth-of-type(3) {
-        background: var(--helicopter-two);
-      }
-      .cuboid--fin div:nth-of-type(4) {
-        background: transparent;
-      }
-      .cuboid--fin div:nth-of-type(4):after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        background: var(--helicopter-two);
-        height: 110%;
-        width: 100%;
-        transform-origin: 50% 100%;
-        transform: rotateX(-24deg);
-      }
-      .cuboid--fin div:nth-of-type(5) {
-        background: var(--helicopter-three);
-        --clip: polygon(0 100%, 50% 0, 100% 0, 100% 100%);
-        -webkit-clip-path: var(--clip);
-        clip-path: var(--clip);
-      }
-      .cuboid--fin div:nth-of-type(6) {
-        background: var(--helicopter-three);
-        --clip: polygon(0 0%, 50% 0, 100% 100%, 0 100%);
-        -webkit-clip-path: var(--clip);
-        clip-path: var(--clip);
-      }
-      .cuboid--skid {
-        --thickness: calc(var(--base-size) * 0.06);
-      }
-      .cuboid--skid div {
-        background: var(--chair-four);
-      }
-      .cuboid--skid div:nth-of-type(1) {
-        background: var(--chair-one);
-      }
-      .cuboid--skid div:nth-of-type(3) {
-        background: var(--chair-two);
-      }
-      .cuboid--skid div:nth-of-type(4) {
-        background: var(--chair-three);
-      }
-      .cuboid--dashboard {
-        --thickness: calc(var(--base-size) * 0.52);
-      }
-      .cuboid--dashboard div {
-        background: var(--dash-four);
-      }
-      .cuboid--dashboard div:nth-of-type(1) {
-        background: var(--dash-one);
-      }
-      .cuboid--dashboard div:nth-of-type(3) {
-        background: var(--dash-two);
-      }
-      .cuboid--dashboard div:nth-of-type(4) {
-        background: var(--dash-three);
-      }
-      .cuboid--chair {
-        --thickness: calc(var(--base-size) * 0.4);
-      }
-      .cuboid--chair div {
-        background: var(--chair-four);
-      }
-      .cuboid--chair div:nth-of-type(1) {
-        background: var(--chair-one);
-      }
-      .cuboid--chair div:nth-of-type(3) {
-        background: var(--chair-two);
-      }
-      .cuboid--chair div:nth-of-type(4) {
-        background: var(--chair-three);
-      }
-      .cuboid--wing {
-        --thickness: calc(var(--base-size) * 1.1);
-      }
-      .cuboid--wing div {
-        background: var(--accent-four);
-      }
-      .cuboid--wing div:nth-of-type(1) {
-        background: var(--accent-one);
-      }
-      .cuboid--wing div:nth-of-type(3) {
-        background: var(--accent-two);
-      }
-      .cuboid--wing div:nth-of-type(4) {
-        background: var(--accent-three);
-      }
-      .cuboid--rotor {
-        --thickness: calc(var(--base-size) * 0.14);
-      }
-      .cuboid--rotor div {
-        background: var(--dash-four);
-      }
-      .cuboid--rotor div:nth-of-type(1) {
-        background: var(--dash-one);
-      }
-      .cuboid--rotor div:nth-of-type(3) {
-        background: var(--dash-two);
-      }
-      .cuboid--rotor div:nth-of-type(4) {
-        background: var(--dash-three);
-      }
-      .cuboid--launcher {
-        --thickness: calc(var(--base-size) * 0.08);
-      }
-      .cuboid--launcher div {
-        background: var(--rocket-four);
-      }
-      .cuboid--launcher div:nth-of-type(1) {
-        background: var(--rocket-one);
-      }
-      .cuboid--launcher div:nth-of-type(3) {
-        background: var(--rocket-two);
-      }
-      .cuboid--launcher div:nth-of-type(4) {
-        background: var(--rocket-three);
-      }
-      .cuboid--light {
-        --thickness: calc(var(--base-size) * 0.035);
-        -webkit-animation: flash calc(
-            (1 - var(--on, 0)) * (var(--speed, 1) * 1s)
-          ) infinite;
-        animation: flash calc((1 - var(--on, 0)) * (var(--speed, 1) * 1s)) infinite;
-      }
-      .cuboid--light div {
-        background: hsla(var(--hue, 10), 90%, 50%, var(--alpha, 0));
-      }
-      .helicopter__ammo {
-        height: 50%;
-        width: 30%;
-        position: absolute;
-        top: 50%;
-        left: 0;
-        transform: translate(0, -50%);
-      }
-      .cuboid--ammo {
-        --thickness: calc(var(--base-size) * 0.05);
-      }
-      .cuboid--ammo div {
-        background: hsl(var(--hue), 80%, 80%);
-      }
-      button {
-        height: 48px;
-        width: 48px;
-        position: fixed;
-        bottom: 1rem;
-        right: 1rem;
-        cursor: pointer;
-        transform: translate3d(0, 0, 150vmin);
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        appearance: none;
-        border: 0;
-        background: transparent;
-        outline: transparent;
-      }
-      button > svg {
-        position: absolute;
-        height: 100%;
-        width: 100%;
-        top: 0;
-        left: 0;
-      }
-      button path {
-        fill: hsl(210, 80%, calc((90 - (var(--on, 0) * 75)) * 1%));
-      }
-      button svg:nth-of-type(1),
-      button span:nth-of-type(1) {
-        display: none;
-      }
-      button span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border-width: 0;
-      }
-      [aria-pressed='true'] svg:nth-of-type(1),
-      [aria-pressed='true'] span:nth-of-type(1) {
-        display: block;
-      }
-      [aria-pressed='true'] svg:nth-of-type(2),
-      [aria-pressed='true'] span:nth-of-type(2) {
-        display: none;
-      }
-      @-webkit-keyframes blades {
-        to {
-          transform: translate(-50%, -50%) rotateX(90deg) translate3d(0, 0, 1px)
-            rotate(-360deg);
-        }
-      }
-      @keyframes blades {
-        to {
-          transform: translate(-50%, -50%) rotateX(90deg) translate3d(0, 0, 1px)
-            rotate(-360deg);
-        }
-      }
-      @-webkit-keyframes flash {
-        50% {
-          --alpha: 1;
-        }
-      }
-      @keyframes flash {
-        50% {
-          --alpha: 1;
-        }
-      }
-      .target {
-            position: absolute;
-            width: 40px;
-            height: 40px;
-            background-color: red;
-            border-radius: 50%;
-            transform: translate3d(0, 0, 100vmin);
-        }
-        
-        #score, #timer {
-            position: fixed;
-            top: 20px;
-            font-size: 24px;
-            color: white;
-            z-index: 1000;
-        }
-        
-        #score {
-            left: 20px;
-        }
-        
-        #timer {
-            right: 20px;
-        }
-        
-        #gameOver {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background-color: rgba(0, 0, 0, 0.8);
-            color: white;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-            display: none;
-            z-index: 2000;
-        }
-    </style>
-  </head>
-  <body>
-    <div id="score">得分: <span id="scoreValue">0</span></div>
-    <div id="timer">时间: <span id="timeLeft">60</span>s</div>
-    <div id="gameOver" onclick="restartGame()">
-        <h2>游戏结束</h2>
-        <p>你的得分: <span id="finalScore"></span></p>
-        <p>点击任意处重新开始</p>
-    </div>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Neon Rotor: Endless Air War</title>
+<meta name="description" content="A side-scrolling helicopter shoot-em-up with endless levels. Shoot down drones, jets, turrets and bosses, then pick an upgrade. Neon city visuals, playable with mouse, keyboard or touch.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0620;touch-action:none;user-select:none;font-family:'Audiowide',sans-serif;color:#fff}
+canvas{display:block}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:#0a062099;text-align:center;padding:16px;overflow:auto}
+h1{font-size:clamp(32px,7vw,64px);margin:0;font-weight:400;text-shadow:0 0 12px #ff2bd6,0 0 40px #ff2bd6}
+p{margin:0;font-size:16px;line-height:1.7;color:#cfe9ff}
+button{font:inherit;font-size:18px;color:#fff;background:#1b1046;border:2px solid #38f5ff;border-radius:6px;padding:10px 26px;cursor:pointer;box-shadow:0 0 16px #38f5ff77}
+button:hover,button:focus-visible{background:#38f5ff;color:#0a0620}
+#cards{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#cards button{width:200px}
+small{display:block;font-size:15px;opacity:.85}
+#bomb{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:none}
+/* share.js adds site-wide floating controls and global layout rules. Keep this
+   full-screen canvas game intact and leave room for the Bomb button above them. */
+html[data-theme] body{background-color:#0a0620!important;color:#fff!important}
+html,body{display:block!important;width:100%!important}
+canvas{max-width:none!important;max-height:none!important}
+#bomb{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="bomb">Bomb</button>
+<div id="ui"></div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),ui=document.getElementById('ui'),bombBtn=document.getElementById('bomb');
+let W,H,S;
+function resize(){const w=innerWidth,h=document.body.clientHeight,d=Math.min(devicePixelRatio||1,2);S=Math.min(h/540,w/720);W=w/S;H=h/S;cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';g.setTransform(S*d,0,0,S*d,0,0)}
+addEventListener('resize',resize);resize();
+const R=(a,b)=>a+Math.random()*(b-a),TAU=Math.PI*2;
+let best=0;try{best=+localStorage.getItem('neonHeliBest')||0}catch(e){}
 
-    <div class="scene">
-      <div class="helicopter__tilter">
-        <div class="helicopter__wrapper">
-          <div class="helicopter">
-            <div class="helicopter__rotor">
-              <div class="cuboid cuboid--rotor">
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-              </div>
-            </div>
-            <div class="helicopter__cockpit">
-              <div class="cuboid cuboid--cockpit">
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-              </div>
-              <div class="helicopter__base-light">
-                <div class="cuboid cuboid--base-light cuboid--light">
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                </div>
-              </div>
-              <div class="helicopter__chair">
-                <div class="helicopter__chair-back">
-                  <div class="cuboid cuboid--chair">
-                    <div class="cuboid__side"></div>
-                    <div class="cuboid__side"></div>
-                    <div class="cuboid__side"></div>
-                    <div class="cuboid__side"></div>
-                    <div class="cuboid__side"></div>
-                    <div class="cuboid__side"></div>
-                  </div>
-                </div>
-                <div class="helicopter__chair-bottom">
-                  <div class="cuboid cuboid--chair">
-                    <div class="cuboid__side"></div>
-                    <div class="cuboid__side"></div>
-                    <div class="cuboid__side"></div>
-                    <div class="cuboid__side"></div>
-                    <div class="cuboid__side"></div>
-                    <div class="cuboid__side"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="helicopter__dashboard">
-                <div class="cuboid cuboid--dashboard">
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                </div>
-              </div>
-            </div>
-            <div class="helicopter__tail">
-              <div class="cuboid cuboid--tail">
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-              </div>
-            </div>
-            <div class="helicopter__fin">
-              <div class="cuboid cuboid--fin">
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-              </div>
-              <div class="helicopter__triblade"></div>
-              <div class="helicopter__tail-light">
-                <div class="cuboid cuboid--tail-light cuboid--light">
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                </div>
-              </div>
-            </div>
-            <div class="helicopter__stabilizer">
-              <div class="cuboid cuboid--stabilizer">
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-              </div>
-            </div>
-            <div class="helicopter__skids">
-              <div class="helicopter__skid--left helicopter__skid">
-                <div class="cuboid cuboid--skid">
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                </div>
-              </div>
-              <div class="helicopter__skid--right helicopter__skid">
-                <div class="cuboid cuboid--skid">
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                </div>
-              </div>
-            </div>
-            <div class="helicopter__wing">
-              <div class="cuboid cuboid--wing">
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-                <div class="cuboid__side"></div>
-              </div>
-              <div class="helicopter__wing-light helicopter__wing-light--left">
-                <div class="cuboid cuboid--wing-light cuboid--light">
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                </div>
-              </div>
-              <div class="helicopter__wing-light helicopter__wing-light--right">
-                <div class="cuboid cuboid--wing-light cuboid--light">
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                </div>
-              </div>
-            </div>
-            <div class="helicopter__launchers">
-              <div class="helicopter__launcher helicopter__launcher--left">
-                <div class="cuboid cuboid--launcher">
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                </div>
-              </div>
-              <div class="helicopter__launcher helicopter__launcher--right">
-                <div class="cuboid cuboid--launcher">
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                  <div class="cuboid__side"></div>
-                </div>
-              </div>
-            </div>
-            <div class="helicopter__blades"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <button title="Toggle theme">
-      <span>Turn Lights Off</span><span>Turn Lights On</span>
-      <svg viewBox="0 0 512 512" width="100" title="moon">
-        <path
-          d="M283.211 512c78.962 0 151.079-35.925 198.857-94.792 7.068-8.708-.639-21.43-11.562-19.35-124.203 23.654-238.262-71.576-238.262-196.954 0-72.222 38.662-138.635 101.498-174.394 9.686-5.512 7.25-20.197-3.756-22.23A258.156 258.156 0 0 0 283.211 0c-141.309 0-256 114.511-256 256 0 141.309 114.511 256 256 256z"
-        ></path>
-      </svg>
-      <svg viewBox="0 0 512 512" width="100" title="sun">
-        <path
-          d="M256 160c-52.9 0-96 43.1-96 96s43.1 96 96 96 96-43.1 96-96-43.1-96-96-96zm246.4 80.5l-94.7-47.3 33.5-100.4c4.5-13.6-8.4-26.5-21.9-21.9l-100.4 33.5-47.4-94.8c-6.4-12.8-24.6-12.8-31 0l-47.3 94.7L92.7 70.8c-13.6-4.5-26.5 8.4-21.9 21.9l33.5 100.4-94.7 47.4c-12.8 6.4-12.8 24.6 0 31l94.7 47.3-33.5 100.5c-4.5 13.6 8.4 26.5 21.9 21.9l100.4-33.5 47.3 94.7c6.4 12.8 24.6 12.8 31 0l47.3-94.7 100.4 33.5c13.6 4.5 26.5-8.4 21.9-21.9l-33.5-100.4 94.7-47.3c13-6.5 13-24.7.2-31.1zm-155.9 106c-49.9 49.9-131.1 49.9-181 0-49.9-49.9-49.9-131.1 0-181 49.9-49.9 131.1-49.9 181 0 49.9 49.9 49.9 131.1 0 181z"
-        ></path>
-      </svg>
-    </button>
+let ac;
+function beep(f,d,type='square',v=.04){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f/4),t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}
 
-    <script type="module">
-      import gsap from 'https://cdn.skypack.dev/gsap@3.11.0';
-      let FIRING = false;
-      document.addEventListener('contextmenu', event => event.preventDefault());
- // 获取直升机元素
- const helicopter = document.querySelector('.helicopter__wrapper');
-// 游戏状态
-let gameOver = false;
-        let targets = [];
-      let score = 0;
-      let timeLeft = 60;
-      let gameInterval;
+const THEMES=[['Neon Dusk','#1a0840','#ff5a8a','#ff2bd6'],['Midnight Grid','#020418','#10406e','#38f5ff'],['Aurora Zone','#03141c','#146b5a','#5dffb0'],['Molten Fortress','#1c0508','#a3341a','#ffb02e']];
+let state='menu',p,foes,shots,eshots,parts,items,texts,level,score,kills,quota,boss,spawnT,shake,flash,combo,comboT,scroll=0,time=0,banner=0;
 
-      const BOUNDS = 50;
+function newPlayer(){return{x:120,y:H/2,hp:100,max:100,dmg:10,rate:.15,ways:1,missile:0,wing:0,bombs:2,magnet:60,inv:2,cd:0,mcd:0,vy:0}}
+function newRun(){p=newPlayer();level=1;score=0;startLevel()}
+function startLevel(){foes=[];shots=[];eshots=[];parts=[];items=[];texts=[];boss=null;kills=0;combo=0;comboT=0;shake=0;flash=0;quota=14+level*3;spawnT=1;banner=2.5;p.inv=2;p.tx=p.x=120;p.ty=p.y=H/2;state='play';ui.style.display='none';bombBtn.style.display='block';hudBomb()}
+function hudBomb(){bombBtn.textContent='Bomb × '+p.bombs}
 
-      const scoreElement = document.getElementById('scoreValue');
-      const timerElement = document.getElementById('timeLeft');
-      const gameOverElement = document.getElementById('gameOver');
-      const finalScoreElement = document.getElementById('finalScore');
+function show(html){ui.innerHTML=html;ui.style.display='flex';bombBtn.style.display='none'}
+function menu(){show(`<h1>Neon Rotor</h1><p>Fly with the mouse, a finger drag or WASD. Guns fire automatically.<br>Space, right-click or the Bomb button clears the screen. P pauses.</p><p>Best score ${best}</p><button data-a="new">Take off</button>`)}
 
-      document.addEventListener('pointermove', ({ x, y }) => {
-        const newX = gsap.utils.mapRange(
-          0,
-          window.innerWidth,
-          -BOUNDS,
-          BOUNDS,
-          x
-        );
-        const newY = gsap.utils.mapRange(
-          0,
-          window.innerHeight,
-          BOUNDS,
-          -BOUNDS,
-          y
-        );
-        gsap.set(document.documentElement, {
-          '--rotate-x': newY,
-          '--rotate-y': newX,
-        });
-      });
-      const LEFT_LAUNCHER = document.querySelector(
-        '.helicopter__launcher--left'
-      );
-      const RIGHT_LAUNCHER = document.querySelector(
-        '.helicopter__launcher--right'
-      );
+const UPS=[
+['Spread shot','Fire one more stream of bullets',()=>p.ways++,()=>p.ways<5],
+['Overclock','Fire rate +18%',()=>p.rate*=.85,()=>p.rate>.06],
+['Piercing rounds','Bullet damage +30%',()=>p.dmg*=1.3],
+['Homing missiles','Lock on to enemies, stacks',()=>p.missile++,()=>p.missile<4],
+['Wingman','Add an escort drone',()=>p.wing++,()=>p.wing<2],
+['Heavy armor','Max HP +30 and full repair',()=>{p.max+=30;p.hp=p.max}],
+['Bomb supply','Bombs +2',()=>p.bombs+=2],
+['Magnet','Pull in pickups from farther away',()=>p.magnet+=90,()=>p.magnet<300]];
+let picks=[];
+function clearLevel(){state='upgrade';p.hp=Math.min(p.max,p.hp+30);picks=UPS.filter(u=>!u[3]||u[3]()).sort(()=>Math.random()-.5).slice(0,3);
+show(`<h1>Level ${level} clear</h1><p>Pick an upgrade for the next level</p><div id="cards">${picks.map((u,i)=>`<button data-a="up" data-i="${i}">${u[0]}<small>${u[1]}</small></button>`).join('')}</div>`)}
+function over(){state='over';if(score>best){best=score;try{localStorage.setItem('neonHeliBest',best)}catch(e){}}
+show(`<h1>Shot down</h1><p>You reached level ${level} with ${score} points<br>Best score ${best}</p><button data-a="retry">Retry level with upgrades (half score)</button><button data-a="new">Restart from level 1</button>`)}
+ui.onclick=e=>{const b=e.target.closest('button');if(!b)return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();const a=b.dataset.a;
+if(a==='new')newRun();else if(a==='retry'){score=score>>1;p.hp=p.max;p.bombs=Math.max(p.bombs,2);startLevel()}else if(a==='up'){picks[b.dataset.i][2]();level++;startLevel()}else{state='play';ui.style.display='none';bombBtn.style.display='block'}};
 
-      gsap.ticker.add((time, deltaTime, frame) => {
-        if (FIRING) {
-          const AMMO = document.createElement('div');
-          AMMO.innerHTML = `
-      <div class="cuboid cuboid--ammo">
-        <div class="cuboid__side"></div>
-        <div class="cuboid__side"></div>
-        <div class="cuboid__side"></div>
-        <div class="cuboid__side"></div>
-        <div class="cuboid__side"></div>
-        <div class="cuboid__side"></div>
-      </div>
-    `;
-          AMMO.className = 'helicopter__ammo';
-          AMMO.style.setProperty('--hue', Math.random() * 360);
-          if (frame % 2 === 0) LEFT_LAUNCHER.appendChild(AMMO);
-          else RIGHT_LAUNCHER.appendChild(AMMO);
+const keys={};let drag=null;
+function pause(){if(state!=='play')return;state='pause';for(const k in keys)keys[k]=0;show('<h1>Paused</h1><button data-a="go">Resume</button>')}
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'){e.preventDefault();bomb()}if(e.code==='KeyP'||e.code==='Escape')pause()});
+addEventListener('keyup',e=>keys[e.code]=0);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+cv.onpointerdown=e=>{if(e.pointerType!=='mouse')drag=[e.clientX,e.clientY];else if(e.button===2)bomb()};
+cv.onpointermove=e=>{if(state!=='play')return;if(e.pointerType==='mouse'){p.tx=e.clientX/S;p.ty=e.clientY/S}else if(drag){p.tx+=(e.clientX-drag[0])/S*1.3;p.ty+=(e.clientY-drag[1])/S*1.3;drag=[e.clientX,e.clientY]}};
+cv.oncontextmenu=e=>e.preventDefault();
+bombBtn.onclick=()=>{bombBtn.blur();bomb()};
 
-          gsap.to(AMMO, {
-            xPercent: () => gsap.utils.random(-3000, -2000),
-            // duration: 0.2,
-            onComplete: () => AMMO.remove(),
-          });
-        }
-      });
+function burst(x,y,c,n,sp=260){for(let i=0;i<n;i++){const a=R(0,TAU),v=R(30,sp),l=R(.25,.8);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l,m:l,c,r:R(2,6)})}}
+function bomb(){if(state!=='play'||p.bombs<1)return;p.bombs--;hudBomb();flash=.6;shake=18;p.inv=Math.max(p.inv,1.2);eshots=[];foes.forEach(f=>hurt(f,f.boss?f.max*.12:999));beep(200,.8,'sawtooth',.15)}
 
-      gsap.ticker.fps(24);
+function spawn(){const hp=1+level*.22,roll=Math.random(),y=R(60,H-140);
+let f={x:W+40,y,t:0,cd:R(1,2.5),type:'drone',r:18,hp:18*hp,v:R(100,160)+level*5,c:'#ff4d7a'};
+if(level>1&&roll<.25)Object.assign(f,{type:'jet',r:24,hp:40*hp,c:'#ffb02e'});
+else if(level>2&&roll<.38)Object.assign(f,{type:'mine',r:16,hp:25*hp,c:'#b66bff'});
+else if(roll>.83)Object.assign(f,{type:'turret',r:22,hp:55*hp,y:H-62,v:90,c:'#5dffb0'});
+f.max=f.hp;foes.push(f)}
+function spawnBoss(){const hp=900*(1+level*.45);boss={boss:1,type:'boss',x:W+120,y:H/2,t:0,cd:2,r:62,hp,max:hp,kind:(level-1)%3,c:THEMES[(level-1)%4][3]};foes.push(boss);texts.push({x:W/2,y:110,s:'Warning: boss incoming',l:2,c:'#ff4d4d'});beep(110,1.2,'sawtooth',.12)}
+function eshot(x,y,a,v){eshots.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v})}
 
-      document.addEventListener('pointerdown', () => {
-        FIRING = true;
-      });
-      document.addEventListener('pointerup', () => {
-        FIRING = false;
-      });
+function hurt(f,d){if(f.dead||f.x>W+20)return;f.hp-=d;f.hit=.08;if(f.hp>0)return;f.dead=1;combo++;comboT=2.5;
+const pts=(f.boss?2000:100)*level*(1+Math.min(combo,40)*.05)|0;score+=pts;texts.push({x:f.x,y:f.y,s:'+'+pts,l:.8,c:'#fff'});
+burst(f.x,f.y,f.c,f.boss?160:24,f.boss?480:260);burst(f.x,f.y,'#fff',f.boss?40:5);shake=Math.max(shake,f.boss?26:5);beep(f.boss?90:160,f.boss?1.2:.2,'sawtooth',.08);
+if(f.boss){flash=.8;boss=null;eshots=[];p.inv=3;p.won=1.6}else{kills++;if(Math.random()<.13)items.push({x:f.x,y:f.y,k:['hp','bomb','power'][Math.random()*3|0]})}}
+function damage(n){if(p.inv>0||p.won>0)return;p.hp-=n;p.inv=1;combo=0;shake=14;burst(p.x,p.y,'#38f5ff',20);beep(80,.3,'sawtooth',.15);if(p.hp<=0){p.hp=0;over()}}
 
-      function createTarget() {
-            const target = document.createElement('div');
+function update(dt){time+=dt;banner-=dt;shake*=.88;flash-=dt;comboT-=dt;p.inv-=dt;p.power-=dt;if(comboT<0)combo=0;
+const kx=(keys.KeyD||keys.ArrowRight|0)-(keys.KeyA||keys.ArrowLeft|0),ky=(keys.KeyS||keys.ArrowDown|0)-(keys.KeyW||keys.ArrowUp|0);
+p.tx=Math.max(34,Math.min(W-34,p.tx+kx*430*dt));p.ty=Math.max(30,Math.min(H-72,p.ty+ky*430*dt));
+const k=1-Math.pow(.0001,dt);p.vy=(p.ty-p.y)*k;p.x+=(p.tx-p.x)*k;p.y+=p.vy;
+if((p.cd-=dt)<0){p.cd=p.rate*(p.power>0?.6:1);const n=p.ways+(p.power>0?2:0);for(let i=0;i<n;i++){const a=(i-(n-1)/2)*.09;shots.push({x:p.x+34,y:p.y+8,vx:Math.cos(a)*850,vy:Math.sin(a)*850,d:p.dmg})}
+for(let i=0;i<p.wing;i++)shots.push({x:p.x,y:p.y+(i?48:-48),vx:850,vy:0,d:p.dmg*.6});beep(520,.05,'square',.012)}
+if(p.missile&&(p.mcd-=dt)<0){p.mcd=.9;for(let i=0;i<p.missile;i++)shots.push({x:p.x,y:p.y,vx:200,vy:(i%2?1:-1)*(180+i*50),d:p.dmg*2,m:1,l:2.5})}
 
-            target.className = 'target';
-            target.style.left = '0px';
-            target.style.bottom = '0px';
-            document.body.appendChild(target);
-            targets.push(target);
+if(!boss&&!(p.won>0)){if(kills>=quota)spawnBoss();else if((spawnT-=dt)<0){spawnT=Math.max(.28,1.15-level*.06)*R(.6,1.3);spawn()}}
+if(p.won>0&&(p.won-=dt)<=0)return clearLevel();
 
-            // 移动目标
-            gsap.to(target, {
-                x: `${Math.random() * window.innerWidth}px`,
-                y: `${-Math.random() * window.innerHeight}px`,
-                duration: 5,
-                ease: 'none',
-                onComplete: () => {
-                    document.body.removeChild(target);
-                    targets = targets.filter(t => t !== target);
-                }
-            });
-        }
+const bs=Math.min(360,170+level*12);
+for(const f of foes){f.t+=dt;f.hit-=dt;f.cd-=dt;const aim=Math.atan2(p.y-f.y,p.x-f.x);
+if(f.boss){f.x+=(W-130-f.x)*dt*1.2;f.y=H/2-20+Math.sin(f.t*.8)*(H*.28);
+if(f.cd<0&&f.x<W){const rage=f.hp<f.max/2;
+if(f.kind===0){const n=14+Math.min(level,14);for(let i=0;i<n;i++)eshot(f.x,f.y,i/n*TAU+f.t,bs*.75);f.cd=rage?.9:1.4}
+else if(f.kind===1){for(let i=-3;i<=3;i++)eshot(f.x-40,f.y,aim+i*.14,bs);f.cd=rage?.6:1}
+else{for(let i=0;i<3;i++)eshot(f.x,f.y,f.t*2.4+i*TAU/3,bs*.8);f.cd=rage?.07:.11;if(Math.random()<.03)spawn()}}}
+else{if(f.type==='mine'){f.x+=Math.cos(aim)*f.v*dt;f.y+=Math.sin(aim)*f.v*dt}else{f.x-=f.v*dt*(f.type==='jet'?1.25:1);if(f.type==='drone')f.y+=Math.sin(f.t*3)*90*dt}
+if(f.cd<0&&f.x<W&&f.x>p.x+80&&(f.type==='jet'||f.type==='turret'||(f.type==='drone'&&level>3))){f.cd=Math.max(.9,2.6-level*.1);eshot(f.x,f.y,aim,bs)}}
+if(!f.dead&&Math.hypot(f.x-p.x,f.y-p.y)<f.r+16){damage(f.type==='mine'?30:20);if(!f.boss)hurt(f,999)}}
 
-        function startGame() {
-            score = 0;
-            timeLeft = 60;
-            scoreElement.textContent = score;
-            timerElement.textContent = timeLeft;
-            gameOverElement.style.display = 'none';
+for(const s of shots){if(s.m){s.l-=dt;const t=foes.find(f=>!f.dead&&f.x<W);if(t){const a=Math.atan2(t.y-s.y,t.x-s.x);s.vx+=(Math.cos(a)*700-s.vx)*dt*5;s.vy+=(Math.sin(a)*700-s.vy)*dt*5}parts.push({x:s.x,y:s.y,vx:-60,vy:0,l:.25,m:.25,c:'#ffb02e',r:4})}
+s.x+=s.vx*dt;s.y+=s.vy*dt;for(const f of foes)if(!f.dead&&Math.hypot(f.x-s.x,f.y-s.y)<f.r+5){hurt(f,s.d);s.dead=1;burst(s.x,s.y,'#fff',2,120);break}}
+for(const b of eshots){b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.hypot(b.x-p.x,b.y-p.y)<15){b.dead=1;damage(12)}}
+for(const i of items){const d=Math.hypot(p.x-i.x,p.y-i.y);if(d<p.magnet){i.x+=(p.x-i.x)*dt*7;i.y+=(p.y-i.y)*dt*7}else i.x-=80*dt;
+if(d<30){i.dead=1;if(i.k==='hp')p.hp=Math.min(p.max,p.hp+25);else if(i.k==='bomb'){p.bombs++;hudBomb()}else p.power=8;texts.push({x:p.x,y:p.y-30,s:{hp:'Repair +25',bomb:'Bomb +1',power:'Full power'}[i.k],l:1,c:'#5dffb0'});beep(900,.2,'triangle',.08)}}
+for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt}
+for(const t of texts){t.y-=30*dt;t.l-=dt}
+const on=o=>!o.dead&&o.x>-80&&o.x<W+140&&o.y>-80&&o.y<H+80;
+foes=foes.filter(on);shots=shots.filter(s=>on(s)&&!(s.l<0));eshots=eshots.filter(on);items=items.filter(on);parts=parts.filter(q=>q.l>0);texts=texts.filter(t=>t.l>0)}
 
-            createTarget();
-            createTarget();
+function glow(x,y,r,c,a=1){g.globalAlpha=a*.25;g.fillStyle=c;g.beginPath();g.arc(x,y,r*2.2,0,TAU);g.fill();g.globalAlpha=a;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.globalAlpha=1}
+function poly(pts,fill,line){g.beginPath();pts.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=line;g.lineWidth=2;g.stroke()}
+function text(s,x,y,size,c,al='center'){g.font=size+"px 'Audiowide',sans-serif";g.textAlign=al;g.fillStyle=c;g.fillText(s,x,y)}
+function bg(th){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,th[1]);gr.addColorStop(1,th[2]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+for(let i=0;i<70;i++){g.fillStyle='#ffffff'+(i%3?'55':'cc');g.fillRect(((i*137.5-scroll*.05*(1+i%3))%W+W)%W,i*71%(H*.7),2,2)}
+glow(W*.72,H*.4,60,th[3],.55);
+for(let l=0;l<2;l++){const w=l?90:60,off=scroll*(l?.5:.2),n=Math.floor(off/w);for(let i=0;i<W/w+2;i++){const j=i+n,h=50+((j*97+l*31)%11)*(l?15:19),x=j*w-off;g.fillStyle=l?'#0c0826':'#1d1248cc';g.fillRect(x,H-48-h,w-6,h);
+if(l){g.fillStyle=th[3];g.fillRect(x,H-48-h,w-6,2);for(let k=0;k<h/22-1;k++)if((j+k*3)%4===0)g.fillRect(x+12+(k%3)*22,H-36-h+k*22,8,5)}}}
+g.fillStyle='#07041a';g.fillRect(0,H-48,W,48);g.strokeStyle=th[3];g.lineWidth=1.5;g.beginPath();for(const y of[48,40,28,8]){g.moveTo(0,H-y);g.lineTo(W,H-y)}for(let x=-(scroll%60);x<W+120;x+=60){g.moveTo(x,H-48);g.lineTo((x-W/2)*1.8+W/2,H)}g.stroke()}
+function heli(){g.save();g.translate(p.x,p.y);g.rotate(Math.max(-.25,Math.min(.25,p.vy*.04))+.04);if(p.inv>0&&time*14%2<1)g.globalAlpha=.4;const c='#38f5ff';
+poly([[-10,-4],[-52,-7],[-54,0],[-10,8]],'#152a5c',c);poly([[-48,-6],[-58,-22],[-50,-22],[-40,-6]],'#ff2bd6',c);
+poly([[-18,-12],[10,-15],[30,-3],[36,8],[20,16],[-12,14]],'#1b3a7a',c);poly([[8,-11],[27,-1],[30,6],[8,4]],'#bff8ff','#fff');
+g.strokeStyle=c;g.beginPath();g.moveTo(-18,24);g.lineTo(26,24);g.lineTo(32,19);g.moveTo(-6,15);g.lineTo(-10,24);g.moveTo(14,15);g.lineTo(18,24);g.moveTo(2,-15);g.lineTo(2,-23);g.stroke();
+const r=Math.abs(Math.cos(time*38))*52+6;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(2-r,-23);g.lineTo(2+r,-23);const a=time*45;g.moveTo(-54-Math.cos(a)*11,-14-Math.sin(a)*11);g.lineTo(-54+Math.cos(a)*11,-14+Math.sin(a)*11);g.stroke();g.restore();
+for(let i=0;i<p.wing;i++){const y=p.y+(i?48:-48)+Math.sin(time*5+i*3)*3;glow(p.x,y,7,'#5dffb0')}}
+function foe(f){g.save();g.translate(f.x,f.y);const c=f.hit>0?'#fff':f.c,d=f.hit>0?'#fff':'#2a0f35',r=f.r;
+if(f.type==='drone'){poly([[-r,0],[0,-r*.6],[r,0],[0,r*.6]],d,c);glow(-4,0,4,c)}
+else if(f.type==='jet'){poly([[-r-8,0],[r,-r*.8],[r*.4,0],[r,r*.8]],d,c);glow(r*.7,0,5,'#ffb02e')}
+else if(f.type==='mine'){g.rotate(f.t*3);const v=[];for(let i=0;i<14;i++){const a=i/14*TAU,q=i%2?r*.6:r*1.2;v.push([Math.cos(a)*q,Math.sin(a)*q])}poly(v,d,c)}
+else if(f.type==='turret'){poly([[-r,16],[-r*.6,-4],[r*.6,-4],[r,16]],d,c);g.rotate(Math.atan2(p.y-f.y,p.x-f.x));poly([[0,-5],[30,-3],[30,3],[0,5]],d,c)}
+else{const v=[];for(let i=0;i<8;i++){const a=i/8*TAU,q=i%2?r*.75:r*1.15;v.push([Math.cos(a)*q,Math.sin(a)*q])}g.save();g.rotate(f.t*.7);poly(v,d,c);g.restore();glow(0,0,18+Math.sin(f.t*6)*4,c)}
+g.restore()}
+function draw(){const th=THEMES[((level||1)-1)%4];bg(th);if(state==='menu')return;g.save();g.translate(R(-shake,shake)/2,R(-shake,shake)/2);
+foes.forEach(foe);heli();g.globalCompositeOperation='lighter';
+for(const s of shots){g.strokeStyle=s.m?'#ffb02e':'#38f5ff';g.lineWidth=4;g.beginPath();g.moveTo(s.x,s.y);g.lineTo(s.x-s.vx*.022,s.y-s.vy*.022);g.stroke()}
+for(const q of parts)glow(q.x,q.y,q.r*q.l/q.m,q.c,Math.min(1,q.l/q.m));
+g.globalCompositeOperation='source-over';
+for(const b of eshots){glow(b.x,b.y,6,'#ff2b6a');g.fillStyle='#fff';g.fillRect(b.x-2,b.y-2,4,4)}
+for(const i of items){glow(i.x,i.y,13,{hp:'#2fbf71',bomb:'#e0662b',power:'#8a4dff'}[i.k]);text({hp:'H',bomb:'B',power:'P'}[i.k],i.x,i.y+6,17,'#fff')}
+for(const t of texts)text(t.s,t.x,t.y,t.x===W/2?36:17,t.c);g.restore();
+g.fillStyle='#0008';g.fillRect(16,16,200,12);g.fillStyle=p.hp<p.max*.3?'#ff4d4d':'#5dffb0';g.fillRect(16,16,200*p.hp/p.max,12);
+text(`Level ${level}  ${th[0]}`,16,52,18,'#fff','left');text(score,W-16,32,26,'#fff','right');if(combo>1)text(combo+' combo',W-16,58,20,'#ffe14d','right');
+const prog=boss?boss.hp/boss.max:Math.min(1,kills/quota),bw=Math.min(300,W*.4);g.fillStyle='#0008';g.fillRect(W/2-bw/2,16,bw,8);g.fillStyle=boss?'#ff2b6a':th[3];g.fillRect(W/2-bw/2,16,bw*prog,8);text(boss?'Boss':'Boss approaching',W/2,42,15,'#fff');
+if(banner>0)text('Level '+level,W/2,H*.4,60,'#fff');
+if(flash>0){g.globalAlpha=Math.min(.7,flash);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.globalAlpha=1}}
 
-            gameInterval = setInterval(() => {
-                timeLeft--;
-                timerElement.textContent = timeLeft;
-                if (timeLeft <= 0) {
-                    clearInterval(gameInterval);
-                    endGame();
-                }
-            }, 1000);
-        }
-
-        function endGame() {
-            clearInterval(gameInterval);
-            gameOverElement.style.display = 'block';
-            finalScoreElement.textContent = score;
-            document.querySelectorAll('.target').forEach(target => target.remove());
-        }
-
-        window.restartGame = startGame;
-
-        startGame();
-
-        // 修改射击逻辑
-        gsap.ticker.add((time, deltaTime, frame) => {
-            if (FIRING) {
-                const AMMO = document.createElement('div');
-                AMMO.innerHTML = `
-                    <div class="cuboid cuboid--ammo">
-                        <div class="cuboid__side"></div>
-                        <div class="cuboid__side"></div>
-                        <div class="cuboid__side"></div>
-                        <div class="cuboid__side"></div>
-                        <div class="cuboid__side"></div>
-                        <div class="cuboid__side"></div>
-                    </div>
-                `;
-                AMMO.className = 'helicopter__ammo';
-                AMMO.style.setProperty('--hue', Math.random() * 360);
-                
-                const launcher = frame % 2 === 0 ? document.querySelector('.helicopter__launcher--left') : document.querySelector('.helicopter__launcher--right');
-                launcher.appendChild(AMMO);
-
-                gsap.to(AMMO, {
-                    xPercent: () => gsap.utils.random(-3000, -2000),
-                    onComplete: () => {
-                        const targets = document.querySelectorAll('.target');
-                        targets.forEach(target => {
-                            if (isColliding(AMMO, target)) {
-                                score += 5;
-                                scoreElement.textContent = score;
-                                target.remove();
-                                createTarget();
-                            }
-                        });
-                        AMMO.remove();
-                    }
-                });
-            }
-        });
-
-        function isColliding(elem1, elem2) {
-            const rect1 = elem1.getBoundingClientRect();
-            const rect2 = elem2.getBoundingClientRect();
-            return !(rect1.right < rect2.left || 
-                     rect1.left > rect2.right || 
-                     rect1.bottom < rect2.top || 
-                     rect1.top > rect2.bottom);
-        }
-
-      // Purely for debugging purposes
-      // import { GUI } from 'https://cdn.skypack.dev/dat.gui'
-
-      // const CONTROLLER = new GUI()
-      // const CONFIG = {
-      //   'rotate-x': -360,
-      //   'rotate-y': -360,
-      // }
-      // const UPDATE = () => {
-      //   Object.entries(CONFIG).forEach(([key, value]) => {
-      //     document.documentElement.style.setProperty(`--${key}`, value)
-      //   })
-      // }
-      // const PLANE_FOLDER = CONTROLLER.addFolder('Plane')
-      // PLANE_FOLDER.add(CONFIG, 'rotate-x', -360, 360, 1)
-      //   .name('Rotate X (deg)')
-      //   .onChange(UPDATE)
-      // PLANE_FOLDER.add(CONFIG, 'rotate-y', -360, 360, 1)
-      //   .name('Rotate Y (deg)')
-      //   .onChange(UPDATE)
-      // UPDATE()
-
-      // Dark Mode
-      const THEMES = (window.THEMES = {
-        LIGHT: 'LIGHT',
-        DARK: 'DARK',
-        KEY: 'THEME',
-      });
-
-      window.LIGHT_QUERY = window.matchMedia('(prefers-color-scheme: light)'); // Mode enums
-
-      window.__setTheme = (theme) => {
-        window.__THEME = theme;
-        window.localStorage.setItem(THEMES.KEY, theme);
-      }; // Need to check the box based on different criteria.
-      // Check if mode is Light and preference is dark or no preference.
-
-      const stored = localStorage.getItem(THEMES.KEY);
-
-      if (stored) {
-        window.__THEME = stored;
-        window.__setTheme(stored);
-      } else {
-        if (window.LIGHT_QUERY.matches) {
-          window.__THEME = THEMES.LIGHT;
-        } else {
-          window.__THEME = THEMES.DARK;
-        }
-
-        window.__setTheme(window.__THEME);
-      }
-
-      window.INITIAL_THEME =
-        (window.__THEME && window.__THEME === THEMES.LIGHT) ||
-        (window.localStorage.getItem(THEMES.KEY) &&
-          window.localStorage.getItem(THEMES.KEY) === THEMES.LIGHT);
-
-      const BUTTON = document.querySelector('button');
-
-      gsap.set(BUTTON, {
-        attr: {
-          'aria-pressed': window.__THEME === THEMES.DARK ? 'false' : 'true',
-        },
-      });
-
-      gsap.set('html', {
-        '--on': window.__THEME === THEMES.DARK ? 0 : 1,
-      });
-
-      BUTTON.addEventListener('click', () => {
-        const NEW_THEME =
-          window.__THEME === THEMES.DARK ? THEMES.LIGHT : THEMES.DARK;
-        window.__setTheme(NEW_THEME);
-        gsap.set('button', {
-          attr: {
-            'aria-pressed': NEW_THEME === THEMES.DARK ? 'false' : 'true',
-          },
-        });
-
-        gsap.set('html', {
-          '--on': window.__THEME === THEMES.DARK ? 0 : 1,
-        });
-      });
-             // 检测碰撞
-    function checkCollision(helicopter, target) {
-            const helicopterRect = helicopter.getBoundingClientRect();
-            const targetRect = target.getBoundingClientRect();
-
-            return !(
-                helicopterRect.right < targetRect.left || 
-                helicopterRect.left > targetRect.right || 
-                helicopterRect.bottom < targetRect.top || 
-                helicopterRect.top > targetRect.bottom
-            );
-        }
-
-
-      function gameLoop() {
-            if (gameOver) return;
-
-            targets.forEach(target => {
-                if (checkCollision(helicopter, target)) {
-                    gameOver = true;
-                    document.getElementById('gameOver').style.display = 'block';
-                    return;
-                }
-            });
-
-            requestAnimationFrame(gameLoop);
-        }
-// 射击功能
-function shoot(x, y) {
-            const bullet = document.createElement('div');
-            bullet.className = 'target'; // 重用目标的样式
-            bullet.style.backgroundColor = 'yellow';
-            bullet.style.left = `${x}px`;
-            bullet.style.top = `${y}px`;
-            document.body.appendChild(bullet);
-
-            gsap.to(bullet, {
-                x: '+=1000',
-                duration: 1,
-                onUpdate: () => {
-                    targets.forEach(target => {
-                        if (checkCollision(bullet, target)) {
-                            document.body.removeChild(target);
-                            targets = targets.filter(t => t !== target);
-                        }
-                    });
-                },
-                onComplete: () => {
-                    document.body.removeChild(bullet);
-                }
-            });
-        }
-       // 事件监听
-       document.addEventListener('click', (event) => {
-            if (!gameOver) {
-                shoot(event.clientX, event.clientY);
-            }
-        });
-
-        // 开始游戏
-        setInterval(createTarget, 2000); // 每2秒创建一个新目标
-        gameLoop();
-
-    </script>
-      <script src="../share.js" defer></script>
-  </body>
+let last=0;
+function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(state==='play'){scroll+=dt*140;update(dt)}else if(state==='menu'){scroll+=dt*60;time+=dt}draw();requestAnimationFrame(loop)}
+menu();requestAnimationFrame(loop);
+</script>
+<script src="../share.js" defer></script>
+</body>
 </html>

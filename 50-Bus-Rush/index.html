@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<title>Bus Rush</title>
+<meta name="description" content="Bus Rush is a timed parking-jam puzzle. Tap vehicles to drive them out and pick up queued passengers by color. A bus jam and color sorting game.">
+<style>
+:root{box-sizing:border-box;--bg:#dfe9e4;--fg:#173330;--lot:#52636a;--line:#ffd34d;--card:#fff;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10201f;--fg:#e4f0ec;--lot:#2b383d;--card:#1d3331;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10201f;--fg:#e4f0ec;--lot:#2b383d;--card:#1d3331;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:12px}
+header,nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:24px;margin:0}
+button{font:inherit;border:0;cursor:pointer}
+nav button,#msg button{flex:1;padding:12px;border-radius:12px;background:var(--card);color:var(--fg);font-weight:700}
+button:disabled{opacity:.4}
+#queue{display:grid;grid-template-columns:repeat(14,1fr);grid-auto-rows:34px;gap:2px;margin:10px 0 4px;padding:8px;height:122px;overflow:hidden;border-bottom:4px solid #7a868c}
+.p{position:relative;font-style:normal}
+.p::before,.p::after{content:'';position:absolute;background:radial-gradient(circle at 35% 30%,#fff9,#0000 45%),var(--c);box-shadow:inset 0 -3px #0003}
+.p::before{width:14px;height:14px;border-radius:50%;left:calc(50% - 7px);top:1px;z-index:1}
+.p::after{width:100%;height:21px;left:0;bottom:0;border-radius:10px 10px 6px 6px}
+.p:first-child{animation:hop .5s infinite alternate}
+@keyframes hop{to{translate:0 -3px}}
+#bays{display:flex;gap:6px;margin:8px 0}
+.bay{position:relative;flex:1;min-width:0;height:78px;border:3px solid #fff;border-bottom:0;border-radius:8px 8px 0 0;background:var(--lot)}
+.bay::after{content:'';position:absolute;left:18%;right:18%;top:7px;height:7px;border-radius:4px;background:var(--line)}
+.bay.on::after{display:none}
+.bay svg{width:100%;height:100%;animation:in .35s}
+@keyframes in{from{transform:translateY(30px) scale(.7)}}
+#lot{position:relative;aspect-ratio:9/11;background:var(--lot);border:4px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.car{position:absolute;padding:2px;background:none;transition:transform .35s ease-in}
+.car svg{width:100%;height:100%;filter:drop-shadow(0 3px 2px #0007);pointer-events:none}
+.fly #lot{box-shadow:0 0 0 4px #c77dff,0 0 24px #c77dff}
+.fx{position:fixed;pointer-events:none;font-size:22px;color:var(--c);z-index:9;animation:fx .7s ease-out forwards}
+@keyframes fx{to{translate:var(--x) var(--y);scale:.2;opacity:0;rotate:200deg}}
+.big{position:fixed;left:0;right:0;top:40%;text-align:center;font-size:44px;font-weight:900;color:#ffd34d;-webkit-text-stroke:2px #7a2ca8;pointer-events:none;z-index:9;animation:big 1s forwards}
+@keyframes big{0%{scale:.3}30%{scale:1.2}100%{translate:0 -60px;opacity:0}}
+#pw button{font-size:14px;padding:10px 2px;background:linear-gradient(#a855d8,#6b2aa0);color:#fff}
+#pw button.sel{outline:3px solid #ffd34d}
+.car.no{animation:no .25s 2}
+@keyframes no{50%{translate:4px 0}}
+#msg{text-align:center;min-height:90px}
+#msg div{display:flex;margin-top:8px}
+html,body{height:100%;overflow:hidden}
+main{height:100%;display:flex;flex-direction:column;padding:8px 12px;gap:6px}
+h1{font-size:20px}#time{font-size:20px;font-variant-numeric:tabular-nums}#time.low{color:#e0263a}
+#queue{position:relative;margin:0;padding:5px 8px;height:44px;grid-auto-rows:34px;flex:none}
+#queue::after{content:'';position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,#0000,#fff5,#0000);pointer-events:none;z-index:2}
+#queue::after{animation:flow 1.6s linear infinite reverse}
+@keyframes flow{from{left:-30%}to{left:100%}}
+#queue.step .p{animation:walk .09s linear}
+@keyframes walk{from{transform:translateX(100%)}}
+
+#left{font-size:12px}#bays{margin:0;flex:none}.bay{height:60px}
+#wrap{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+#lot{width:min(100cqw,100cqh*9/11);margin:0}
+#pw button{padding:9px 2px;font-size:13px}
+#msg{margin:0;height:34px;min-height:0;font-size:12px;line-height:17px;flex:none}
+#msg.end{position:fixed;left:24px;right:24px;top:38%;height:auto;padding:18px;border-radius:16px;background:var(--card);box-shadow:0 8px 30px #0008;font-size:18px;line-height:1.5;z-index:8}
+#street{display:flex;align-items:flex-end;flex:none}#street>svg{flex:none}#street #queue{flex:1;min-width:0;border-radius:0}
+#frame{position:relative;padding:8px;width:min(100cqw,100cqh*9/11)}
+#frame #lot{width:100%;border:0;border-radius:10px}
+#ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#ring rect{x:4px;y:4px;width:calc(100% - 8px);height:calc(100% - 8px);rx:13px;fill:none;stroke-width:8px}
+#ring .bg{stroke:#8886}
+#ring .go{stroke:#22b14c;stroke-dasharray:var(--p,100) 100;transition:stroke-dasharray 1s linear}
+#ring .hi{stroke:#fff;opacity:.45;stroke-dasharray:8 200;animation:run 2s linear infinite}
+@keyframes run{from{stroke-dashoffset:8}to{stroke-dashoffset:var(--e,-100)}}
+#frame.low .go{stroke:#e0263a}
+#time.low{color:#e0263a}
+#pw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#pw button{padding:7px 2px}
+#pause{background:var(--card);color:var(--fg);border-radius:10px;padding:4px 12px}
+#veil{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;font-weight:800}
+#veil[hidden]{display:none}#veil button{padding:14px 34px;border-radius:14px;background:#22b14c;color:#fff;font-weight:800}
+#lv{background:var(--card);color:var(--fg);border-radius:10px;padding:4px 10px;font-weight:700}
+#pick{position:fixed;inset:0;z-index:21;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px;gap:10px}
+#pick[hidden]{display:none}#pick p{margin:0;font-size:22px;font-weight:800}
+#grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(5,56px);grid-auto-rows:52px;gap:8px;align-content:start}
+#grid button,#close{position:relative;border-radius:12px;background:var(--card);color:var(--fg);font-weight:700}
+#grid .now{outline:3px solid #22b14c;outline-offset:-3px}
+#grid i{position:absolute;right:4px;top:2px;font-style:normal;font-size:13px;color:#f5a800}
+#close{padding:12px 40px}
+/* share.js adds site-wide floating buttons and generic theme rules. Keep Bus Rush's own palette and leave room for those buttons on small screens. */
+html[data-theme] body{background-color:var(--bg)!important;color:var(--fg)!important}
+main{max-height:none!important}
+@media (max-width:700px){main{padding-bottom:58px}}
+</style></head><body><main>
+<header><h1>Bus Rush</h1><b id="time" role="timer"></b><button id="lv" aria-label="Choose level"></button><button id="pause" aria-label="Pause">⏸</button></header>
+<div id="street"><svg width="30" height="48" viewBox="0 0 30 48" aria-label="Bus stop"><path stroke="#7a868c" stroke-width="3" d="M15 22v26"/><rect x="1" y="1" width="28" height="24" rx="5" fill="#2870d6" stroke="#fff" stroke-width="2"/><text x="15" y="17" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">BUS</text></svg><div id="queue" aria-label="Passenger queue, moving left, leftmost boards first"></div><svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><path fill="#f4d9a6" d="M5 20h32v28H5z"/><path fill="#c94b3b" d="M0 22L21 3l21 19z"/><path fill="#4a2c22" d="M9 48V29h13v19z"/><path fill="#cdeeff" d="M26 28h8v8h-8z"/></svg></div><small id="left"></small>
+<div id="bays"></div>
+<div id="wrap"><div id="frame"><div id="lot"></div><svg id="ring" aria-hidden="true"><rect class="bg" pathLength="100"/><rect class="go" pathLength="100"/><rect class="hi" pathLength="100"/></svg></div></div>
+<nav id="pw"><button id="fly"></button><button id="mag"></button><button id="add"></button><button id="frz"></button><button id="slow"></button><button id="re">↻ Restart</button></nav>
+<p id="msg" role="status"></p>
+<div id="veil" hidden><p>Paused</p><button id="go">▶ Resume</button></div>
+<div id="pick" hidden><p>Choose a level</p><div id="grid"></div><button id="close">Back</button></div>
+</main>
+<script>
+const W=9,H=11,C=['#d93a4a','#2870d6','#23915a','#d97a00','#8a4bc4','#0f8d99'],S=['Red','Blue','Green','Orange','Purple','Teal'];
+const D={'↑':[0,-1],'↓':[0,1],'←':[-1,0],'→':[1,0]};
+const $=id=>document.getElementById(id);
+let paused,fz,sl,total,shown,secs,clock=0,pw,done,combo,last,flying,level=1,cars,queue,bays,over,seed,t=0,ac;
+function beep(f){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.12);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.12)}catch(e){}}
+try{level=+localStorage.getItem('nuoche')||1}catch(e){}
+const rnd=n=>{seed=(seed*48271)%2147483647;return seed%n};
+const cells=c=>Array.from({length:c.n},(_,i)=>c.v?[c.x,c.y+i]:[c.x+i,c.y]);
+function clear(c,list){
+  const [dx,dy]=D[c.d];
+  return !list.some(o=>o!==c&&cells(o).some(([x,y])=>
+    dx?y===c.y&&(x-c.x)*dx>0 : x===c.x&&(y-c.y)*dy>0));
+}
+function body(c){
+  const L=c.n*40,col=C[c.k],bus=c.cap===10,van=c.cap===6;
+  const g=(y,h,f,x=8,w=24,r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+  let a=[10,L-23].map(y=>g(y,13,'#1b1b1f',1,8,3)+g(y,13,'#1b1b1f',31,8,3)).join('');
+  a+=g(2,L-4,col,4,32,bus?8:13)+g(3,5,'#fff3a0',8,7,2)+g(3,5,'#fff3a0',25,7,2)+g(L-7,4,'#ff3b30',8,7,1)+g(L-7,4,'#ff3b30',25,7,1);
+  a+=g(bus||van?10:19,11,'#cdeeff')+g(bus?25:van?24:33,bus?L-36:van?L-35:L-50,'#ffffff45',9,22,6)+g(L-(bus||van?11:16),bus||van?5:8,'#9fd2ee',9,22,3);
+  if(bus)for(let y=26;y<L-18;y+=14)a+=g(y,9,'#cdeeff',5,3,1)+g(y,9,'#cdeeff',32,3,1);
+  else a+=g(21,4,col,0,5,2)+g(21,4,col,35,5,2);
+  a+=`<path d="M20 ${L/2-12}l8 11h-5v12h-6v-12h-5z" fill="#fff" stroke="#0006"/>`;
+  const h=c.v,t={'↑':'','↓':`rotate(180 20 ${L/2})`,'→':`translate(${L} 0) rotate(90)`,'←':'translate(0 40) rotate(-90)'}[c.d];
+  return `<svg viewBox="0 0 ${h?40:L} ${h?L:40}"><g transform="${t}">${a}</g></svg>`;
+}
+const rear=c=>`<svg viewBox="0 0 50 70"><path fill="#17171b" d="M5 50h9v16H5zM36 50h9v16h-9z"/><rect x="3" y="${c.cap===4?22:6}" width="44" height="${c.cap===4?38:54}" rx="10" fill="${C[c.k]}" stroke="#0005"/><rect x="9" y="${c.cap===4?27:12}" width="32" height="${c.cap===4?11:19}" rx="4" fill="#cdeeff"/><path fill="#ff3b30" stroke="#fff" d="M5 43h9v7H5zM36 43h9v7h-9z"/><rect x="17" y="51" width="16" height="6" fill="#fff"/><text x="25" y="${c.cap===4?19:68}" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${c.got}/${c.cap}</text></svg>`;
+function burst(el,col,ch='●'){
+  const r=el.getBoundingClientRect();
+  for(let i=0;i<14;i++){const p=document.createElement('i');p.className='fx';p.textContent=ch;
+    p.style.cssText=`left:${r.x+r.width/2}px;top:${r.y+r.height/2}px;--c:${col};--x:${Math.cos(i*.45)*90}px;--y:${Math.sin(i*.45)*90}px`;
+    document.body.append(p);setTimeout(()=>p.remove(),750)}
+}
+function shout(x){const d=document.createElement('div');d.className='big';d.textContent=x;document.body.append(d);setTimeout(()=>d.remove(),1000)}
+function mode(on){flying=on;document.body.classList.toggle('fly',on);$('fly').classList.toggle('sel',on)}
+function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+let cleared=new Set(Array.from({length:level-1},(_,i)=>i+1));
+try{const v=localStorage.getItem('nuocheStars');if(v)cleared=new Set(JSON.parse(v))}catch(e){}
+function start(){
+  clearTimeout(t);t=0;clearInterval(clock);clock=0;$('msg').className='';
+  seed=level*7919+13;
+  const colors=Math.min(3+Math.floor((level-1)/2),6),target=Math.min(18+level*4,44);
+  cars=[];
+  // Each car is placed with a clear exit, so reverse order solves it
+  for(let t=0;t<3000&&cars.length<target;t++){
+    const v=rnd(2),n=rnd(4)?2:3;
+    const c={v,n,x:rnd(v?W:W-n+1),y:rnd(v?H-n+1:H),d:v?'↑↓'[rnd(2)]:'←→'[rnd(2)],k:rnd(colors),got:0};c.cap=n===3?10:rnd(3)?4:6;
+    const used=new Set(cars.flatMap(cells).map(String));
+    if(!cells(c).some(p=>used.has(String(p)))&&clear(c,cars))cars.push(c);
+  }
+  // Shuffle passengers in groups along the solution
+  const order=[...cars].reverse(),size=level<3?1:level<6?2:3;
+  queue=[];
+  for(let i=0;i<order.length;i+=size){
+    const g=order.slice(i,i+size).flatMap(c=>Array(c.cap).fill(c.k));
+    for(let j=g.length-1;j>0;j--){const r=rnd(j+1);[g[j],g[r]]=[g[r],g[j]]}
+    queue.push(...g);
+  }
+  bays=Array(5).fill(null);over=false;
+  pw={fly:2,mag:2,add:1,frz:1,slow:1};paused=false;fz=sl=0;$('veil').hidden=true;done=combo=last=0;mode(false);$('msg').textContent='Tap a vehicle to drive it along its arrow. The path must be clear. The timer starts on your first move.';
+  $('lot').innerHTML='';
+  for(const c of cars){
+    const b=document.createElement('button');b.className='car '+'udlr'['↑↓←→'.indexOf(c.d)];
+    b.setAttribute('aria-label',S[c.k]+' vehicle facing '+c.d);
+    b.style.cssText=`left:${c.x/W*100}%;top:${c.y/H*100}%;width:${(c.v?1:c.n)/W*100}%;height:${(c.v?c.n:1)/H*100}%;--c:${C[c.k]}`;
+    b.innerHTML=body(c);
+    b.onclick=()=>go(c,b);$('lot').append(b);
+  }
+  secs=total=Math.max(30,75-(level-1));tick();draw();
+}
+function tick(){const n=Math.max(0,Math.ceil(secs-.01));$('time').textContent=`${fz>0?'❄️':sl>0?'🐢':'⏱'} ${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;const p=Math.max(secs/total*100,0);$('ring').style.setProperty('--p',p);$('ring').style.setProperty('--e',-p);$('frame').classList.toggle('low',secs<=15);$('time').classList.toggle('low',secs<=15)}
+function go(c,b){
+  if(over||!cars.includes(c))return;
+  const i=bays.indexOf(null);
+  if(i<0)return;
+  if(!flying&&!clear(c,cars)){beep(160);b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+  if(!clock)clock=setInterval(()=>{
+    if(paused)return;
+    if(fz>0)fz-=.1;else secs-=sl>0?.05:.1;
+    if(sl>0)sl-=.1;
+    tick();if(secs<=.01)end("Time's up!",'Try again',start)},100);
+  cars=cars.filter(o=>o!==c);bays[i]=c;
+  const [dx,dy]=D[c.d],r=$('lot').getBoundingClientRect();
+  if(flying){pw.fly--;mode(false);burst(b,'#c77dff','●');b.style.transform='translateY(-90px) scale(1.6) rotate(360deg)';b.style.opacity=0;b.style.transition='.35s'}
+  else b.style.transform=`translate(${dx*r.width}px,${dy*r.height}px)`;
+  setTimeout(()=>b.remove(),360);
+  beep(330);draw();
+  if(!t)t=setTimeout(board,300);
+}
+function board(){
+  const j=bays.findIndex(c=>c&&c.k===queue[0]);
+  if(j>=0){
+    queue.shift();
+    const c=bays[j],full=++c.got===c.cap;
+    if(full){
+      burst($('bays').children[j],C[c.k]);bays[j]=null;
+      combo=Date.now()-last<2500?combo+1:1;last=Date.now();
+      if(combo>1)shout(['Great!','Amazing!','Unstoppable!'][Math.min(combo-2,2)]+' Combo ×'+combo);
+      if(++done%4===0){const k=done%8?'mag':'fly';pw[k]++;shout('Power-up earned ✨')}
+    }
+    beep(full?880:520);draw();
+    t=setTimeout(board,90);return;
+  }
+  t=0;if(over)return;
+  if(!queue.length)burst($('lot'),'#ffd34d'),(cleared.add(level),save('nuocheStars',JSON.stringify([...cleared]))),shout('Level clear! 🎉'),end('Level clear!','Next level',()=>{level++;try{localStorage.setItem('nuoche',level)}catch(e){}start()});
+  else if(!bays.includes(null)){
+    if(pw.mag||pw.add)$('msg').textContent='Bays full! Use Call or + Bay to escape.';
+    else end('Bays are full and nobody can board.','Try again',start);
+  }
+}
+function end(text,label,fn){
+  over=true;clearInterval(clock);mode(false);$('msg').className='end';$('msg').textContent=text;
+  const d=document.createElement('div'),b=document.createElement('button');
+  b.textContent=label;b.onclick=fn;d.append(b);$('msg').append(d);
+}
+function draw(){
+  for(const [k,n] of [['fly','🪄 Fly'],['mag','🧲 Call'],['add','➕ Bay'],['frz','❄️ Freeze'],['slow','🐢 Slow']]){$(k).textContent=n+' ×'+pw[k];$(k).disabled=!pw[k]}
+  $('lv').textContent=`Level ${level} ▾`;
+  $('left').textContent=`⬅ Boarding this way · ${queue.length} waiting`;
+  const q=$('queue');q.classList.remove('step');if(queue.length<shown){void q.offsetWidth;q.classList.add('step')}shown=queue.length;
+  $('queue').innerHTML=queue.slice(0,14).map(k=>`<i class="p" style="--c:${C[k]}"></i>`).join('');
+  $('bays').innerHTML=bays.map(c=>c?`<div class="bay on">${rear(c)}</div>`:'<div class="bay" aria-label="Empty bay"></div>').join('');
+}
+$('re').onclick=start;
+$('lv').onclick=()=>{
+  paused=true;$('grid').innerHTML='';
+  for(let n=1;n<=50;n++){
+    const b=document.createElement('button');b.textContent=n;
+    if(cleared.has(n)){b.innerHTML+='<i>★</i>';b.setAttribute('aria-label',n+', cleared')}
+    if(n===level)b.className='now';
+    b.onclick=()=>{level=n;save('nuoche',n);$('pick').hidden=true;start()};
+    $('grid').append(b);
+  }
+  $('pick').hidden=false;
+};
+$('close').onclick=()=>{paused=false;$('pick').hidden=true};
+$('pause').onclick=()=>{if(over)return;paused=true;$('veil').hidden=false};
+$('go').onclick=()=>{paused=false;$('veil').hidden=true};
+for(const k of ['frz','slow'])$(k).onclick=()=>{
+  if(over||!pw[k])return;pw[k]--;
+  if(k==='frz'){fz=10;shout('Time frozen! ❄️')}else{sl=20;shout('Slow motion 🐢')}
+  burst($('time'),'#4cc9f0','●');draw();tick();
+};
+$('add').onclick=()=>{if(over||!pw.add)return;pw.add--;bays.push(null);draw();burst($('bays').lastChild,'#ffd34d');if(!t)board()};
+$('fly').onclick=()=>{if(over||!pw.fly)return;if(!bays.includes(null)){$('msg').textContent='You need an empty bay to fly.';return}mode(!flying);$('msg').textContent=flying?'Tap any vehicle to fly it into a bay!':''};
+$('mag').onclick=()=>{
+  if(over||!pw.mag||!bays.some(Boolean))return;
+  pw.mag--;const front=[];
+  for(const c of bays)if(c)for(let n=c.cap-c.got;n>0;n--){const i=queue.indexOf(c.k);if(i<0)break;front.push(...queue.splice(i,1))}
+  queue.unshift(...front);draw();burst($('queue'),'#c77dff','●');if(!t)board();
+};
+start();
+</script>
+<script src="../share.js" defer></script>
+</body></html>

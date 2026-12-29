@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
-    <title>Game Collection (49 Games)</title>
+    <title>Game Collection (50 Games)</title>
     <style>
         :root {
             --primary-color: #4CAF50;
@@ -255,8 +255,9 @@
     <meta name="theme-color" content="#4CAF50">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Game Collection (49 Games)">
-    <link rel="apple-touch-icon" href="icon.svg">
+    <meta name="apple-mobile-web-app-title" content="Game Collection (50 Games)">
+    <meta name="description" content="A collection of browser games built with HTML, CSS and JavaScript.">
+    <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
     <header>
@@ -304,7 +305,7 @@
 
         const translations = {
             en: {
-                title: "Game Collection (49 Games)",
+                title: count => `Game Collection (${count} Games)`,
                 searchPlaceholder: "Search games...",
                 langToggle: "中文",
                 loading: "Loading games...",
@@ -324,7 +325,7 @@
                 }
             },
             zh: {
-                title: "游戏集合 (49款游戏)",
+                title: count => `游戏集合 (${count}款游戏)`,
                 searchPlaceholder: "搜索游戏...",
                 langToggle: "English",
                 loading: "正在加载游戏...",
@@ -368,6 +369,9 @@
         async function fetchGameMeta(gameObj) {
             try {
                 const response = await fetch(`${gameObj.path}README.md`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
                 const text = await response.text();
                 const match = text.match(/<!--\s*GAME_META:(.*?)-->/s);
                 if (match && match[1]) {
@@ -422,12 +426,14 @@
                     card.href = game.href;
                     card.className = 'game-card';
                     card.style.backgroundImage = `url('${game.href}snap.jpg')`;
-                    card.innerHTML = `
-                        <div class="game-card-content">
-                            <h3>${game.num}. ${name}</h3>
-                            <p>${desc}</p>
-                        </div>
-                    `;
+                    const content = document.createElement('div');
+                    content.className = 'game-card-content';
+                    const heading = document.createElement('h3');
+                    heading.textContent = `${game.num}. ${name}`;
+                    const summary = document.createElement('p');
+                    summary.textContent = desc;
+                    content.append(heading, summary);
+                    card.appendChild(content);
                     gameGrid.appendChild(card);
                 }
             });
@@ -435,8 +441,11 @@
 
         function updateUI() {
             const t = translations[currentLang];
-            mainTitle.textContent = t.title;
+            const title = t.title(allGames.length);
+            mainTitle.textContent = title;
+            document.title = title;
             searchInput.placeholder = t.searchPlaceholder;
+            searchInput.setAttribute('aria-label', t.searchPlaceholder);
             langToggle.textContent = t.langToggle;
             shareBtn.textContent = t.share;
             document.documentElement.lang = currentLang;
@@ -483,7 +492,7 @@
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js')
+                navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
                     .then(reg => console.log('Service Worker registered', reg))
                     .catch(err => console.error('Service Worker registration failed', err));
             });

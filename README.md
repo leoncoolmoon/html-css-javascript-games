@@ -1,8 +1,8 @@
 # [HTML/CSS and JavaScript Games Collection / HTML/CSS 和 JavaScript 游戏合集](https://leoncoolmoon.github.io/html-css-javascript-games/) 🎮
 
-A modernized, decentralized, and Progressive Web App (PWA) collection of 48 interactive games. 🎯🕹
+A modernized, decentralized, and Progressive Web App (PWA) collection of 50 interactive games. 🎯🕹
 
-一个现代化、去中心化的渐进式 Web 应用程序 (PWA) 游戏合集，包含 48 款互动游戏。 🎯🕹
+一个现代化、去中心化的渐进式 Web 应用程序 (PWA) 游戏合集，包含 50 款互动游戏。 🎯🕹
 
 ## Key Features / 主要特性 🚀
 
@@ -12,8 +12,8 @@ A modernized, decentralized, and Progressive Web App (PWA) collection of 48 inte
 - **多语言**: 统一的中英文支持，可无缝切换。
 - **Decentralized Architecture**: Game metadata (names and descriptions) is stored locally within each game's `README.md` for easier maintenance.
 - **去中心化架构**: 游戏元数据（名称和描述）存储在每个游戏的 `README.md` 中，更易于维护。
-- **PWA Support**: Installable on mobile and desktop with offline caching capabilities.
-- **PWA 支持**: 可在移动端和桌面端安装，具有离线缓存功能。
+- **PWA Support**: Installable on mobile and desktop. After the first online visit, the app shell, covers, metadata and every local game file are precached, so the collection works offline. Quiz, Hangman, Speed Typing and the word games fall back to built-in question, word and quote banks when their online APIs are unavailable; a few upstream games still load third-party libraries or images from CDNs and need a connection until those assets are localized.
+- **PWA 支持**: 可在移动端和桌面端安装。首次在线访问后会预缓存应用外壳、封面、元数据以及全部本地游戏文件，离线时也能打开合集。问答、猜词、打字和单词类游戏在在线接口不可用时会自动使用内置题库、词库或引语；少数上游游戏仍会从 CDN 加载第三方库或图片，在将这些资源本地化之前需要联网。
 - **Search Functionality**: Real-time filtering to find your favorite games instantly.
 - **搜索功能**: 实时过滤，瞬间找到你喜爱的游戏。
 
@@ -23,6 +23,7 @@ The project uses a data-driven approach: / 该项目采用数据驱动的方法�
 1. Each game directory contains a `README.md` with an embedded JSON metadata block (`GAME_META`). / 每个游戏目录都包含一个 `README.md`，其中嵌入了 JSON 元数据块 (`GAME_META`)。
 2. The root `path.js` defines the list of available games. / 根目录下的 `path.js` 定义了可用游戏的列表。
 3. The main `index.html` dynamically aggregates this data to render the home page. / 主页面 `index.html` 动态汇总这些数据以渲染主页。
+4. `sw.js` precaches the app shell and every game asset listed in `precache-manifest.js`. If you add or change any files, run `node tools/build-precache.mjs` to refresh that list and its content-based cache version (the script also checks that the game counts in `path.js`, `README.md`, `index.html` and `manifest.json` agree). / `sw.js` 会预缓存应用外壳以及 `precache-manifest.js` 中列出的所有游戏资源。新增或修改文件后，请运行 `node tools/build-precache.mjs` 重新生成清单和基于内容哈希的缓存版本（该脚本还会校验 `path.js`、`README.md`、`index.html`、`manifest.json` 中的游戏数量是否一致）。
 
 ## Game List / 游戏列表 📋
 
@@ -61,7 +62,7 @@ The project uses a data-driven approach: / 该项目采用数据驱动的方法�
 | 31 | Air Hockey Game | 空气曲棍球游戏 | Arcade |
 | 32 | 24 Point Poker Game | 24 点扑克 | Logic |
 | 33 | Snakes & Ladders | 蛇与梯子 | Board |
-| 34 | Helicopter Game | 直升飞机射击游戏 | Arcade |
+| 34 | Neon Rotor: Endless Air War | 霓虹旋翼：无尽空战 | Arcade |
 | 35 | Rubik's Cube Game | 魔方游戏 | Puzzle |
 | 36 | River crossing Game | 渡河谜题 | Logic |
 | 37 | Word Search Relaxed | 单词搜索（轻松版） | Spelling |
@@ -77,6 +78,7 @@ The project uses a data-driven approach: / 该项目采用数据驱动的方法�
 | 47 | Pidan Maze | 皮蛋迷宫 | Arcade |
 | 48 | Treasure Island | 宝藏岛 | Arcade |
 | 49 | Aussie Money Shop | 澳币小商店 | Logic |
+| 50 | Bus Rush | 巴士冲刺 | Puzzle |
 
 ## Forked From
 Original project by [he-is-talha](https://github.com/he-is-talha/html-css-javascript-games).

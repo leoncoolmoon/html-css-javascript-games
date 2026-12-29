@@ -47,5 +47,6 @@ const gamePaths = [
     { path: "46-word-square/", category: "Spelling" },
     { path: "47-Pidan-Maze/", category: "Arcade" },
     { path: "48-Treasure-Island/", category: "Arcade" },
-    { path: "49-Shopping/", category: "Logic" }
+    { path: "49-Shopping/", category: "Logic" },
+    { path: "50-Bus-Rush/", category: "Puzzle" }
 ];
